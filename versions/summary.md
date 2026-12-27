@@ -91,7 +91,23 @@
   - File: `submissions/submission_v4.csv`
   - Script: `src/v4_solve.py`, `src/run_v4.py`
   - Submission Kaggle: đã nộp (`v4: multi-order (asc/desc) + v3 solver (total 494057)`).
-- **Nhận xét:** Multi-order cho gain ổn định mà rủi ro thấp. Dư địa tiếp: thêm order khác (theo bit-length/cost), beam search nhỏ theo trạng thái register, cải thiện cost model, thử decomposition mạnh hơn (`(a*b+c)*d+e`), và local rewrite trên chương trình đã sinh.
+- **Nhận xét:** Multi-order cho gain ổn định mà rủi ro thấp.
+
+### v5 - Thử thêm order `short` (không cải thiện)
+- **Ý tưởng:** mở rộng v4 bằng thêm thứ tự dựng target theo `bit_length` (`short`) để xem có tạo intermediate tốt hơn không.
+- **Cách làm:**
+  - Dùng lại solver v4/v3.
+  - Chạy 3 thứ tự: `asc`, `desc`, `short`; chọn best theo puzzle, baseline là v4.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v4 baseline: `494,057`
+  - Total v5: `494,057`
+  - Tiết kiệm thêm: `0` (0.0000%)
+  - Puzzle cải thiện: `0/1000`
+  - Thời gian chạy: ~1138s local.
+  - File: `submissions/submission_v5.csv` (giống baseline)
+  - Script: `src/v5_solve.py`, `src/run_v5.py`
+  - Submission Kaggle: **không nộp** (không có cải thiện so với v4).
+- **Nhận xét:** Thứ tự `short` không mang thêm gain trên baseline đã gồm `asc/desc`. Cần cải tiến thuật toán thực sự (không chỉ đổi order): decomposition mạnh hơn, search có giới hạn theo trạng thái, hoặc tối ưu lại chương trình đã sinh.
 
 ## Hướng phát triển tiếp theo
 
@@ -136,8 +152,10 @@
 - `src/run_v3.py`: chạy v3, so sánh với `submission_v2.csv`, fallback baseline, tạo `submissions/submission_v3.csv`.
 - `src/v4_solve.py`: solver v4 (v3 + tham số thứ tự dựng target).
 - `src/run_v4.py`: chạy v4 với nhiều thứ tự (`asc/desc`), chọn best theo puzzle, tạo `submissions/submission_v4.csv`.
+- `src/v5_solve.py`: solver v5 (giống v4, dùng cho thử nghiệm order).
+- `src/run_v5.py`: chạy v5 với nhiều thứ tự (`asc/desc/short`), baseline v4.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`..`submission_v4.csv`) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`..`submission_v5.csv`) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
