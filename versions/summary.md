@@ -214,6 +214,7 @@
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
+- **Quy định mới:** từ v9 trở đi, nếu cần chạy compute/train/search nặng thì chạy trên **Kaggle** (notebook/kernel), không chỉ chạy local.
 - Luôn validate bằng simulator trước khi ghi submission (kiểm tra: index hợp lệ, nguồn defined, luật `-`/`/`, `value_limit`, phủ đủ mọi target).
 - Không được để giá trị trung gian vượt `value_limit` dù kết quả cuối có nhỏ hơn.
 - Dùng CSV writer/`json.dumps` chuẩn để escape JSON trong ô CSV.
