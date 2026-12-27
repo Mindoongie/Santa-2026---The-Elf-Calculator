@@ -49,7 +49,7 @@
   - Thời gian chạy: ~29s local.
   - File: `submissions/submission_v2.csv`
   - Script: `src/v2_solve.py`, `src/run_v2.py`
-  - Submission Kaggle: **chưa nộp** trong phiên này (cần nộp thủ công/phiên sau nếu muốn ghi điểm).
+  - Submission Kaggle: đã nộp thành công với message `v2: Horner synthesis greedy base + DCE (total 537696)`.
 - **Nhận xét:** Horner cơ số tự chọn cho cải thiện rất lớn so với sample. Còn nhiều dư địa: chọn base tối ưu hơn theo từng target/puzzle, chia sẻ intermediate giữa nhiều target, thử decomposition dạng `a*b+c`, và tối ưu thứ tự dựng target.
 
 ## Hướng phát triển tiếp theo
