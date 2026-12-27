@@ -30,7 +30,7 @@
   - Submission Kaggle: đã nộp thành công với message `v1: sample baseline + dead-code elimination (total 1490376)`.
 - **Nhận xét:** sample gần như không có dead code. Muốn giảm điểm thực sự phải *tổng hợp lại chương trình* (synthesis) chứ không chỉ tối ưu hậu xử lý.
 
-### v2 - Horner synthesis (greedy base) + DCE (đã chạy local, tạo submission)
+### v2 - Horner synthesis (greedy base) + DCE (đã nộp)
 - **Ý tưởng:** tự tổng hợp chương trình cho từng target bằng khai triển Horner theo cơ số (base), thay vì dựa vào sample.
 - **Cách làm:**
   - Giữ `starting_values` ở các register ban đầu; dành register scratch cho tính toán.
@@ -49,8 +49,31 @@
   - Thời gian chạy: ~29s local.
   - File: `submissions/submission_v2.csv`
   - Script: `src/v2_solve.py`, `src/run_v2.py`
-  - Submission Kaggle: đã nộp thành công với message `v2: Horner synthesis greedy base + DCE (total 537696)`.
-- **Nhận xét:** Horner cơ số tự chọn cho cải thiện rất lớn so với sample. Còn nhiều dư địa: chọn base tối ưu hơn theo từng target/puzzle, chia sẻ intermediate giữa nhiều target, thử decomposition dạng `a*b+c`, và tối ưu thứ tự dựng target.
+  - Submission Kaggle: đã nộp (`v2: Horner synthesis greedy base + DCE (total 537696)`).
+- **Nhận xét:** Horner cơ số tự chọn cho cải thiện rất lớn so với sample. Còn dư địa: chọn base tốt hơn, chia sẻ intermediate giữa nhiều target, decomposition `a*b+c`, tối ưu thứ tự dựng target.
+
+### v3 - Horner + quotient/remainder decomposition + 2-op direct (đã chạy local, tạo submission)
+- **Ý tưởng:** mở rộng v2 bằng cách thử nhiều dạng phân tích hơn cho mỗi target, tận dụng các giá trị đã có trong register (starting values + intermediate/target đã dựng).
+- **Cách làm:**
+  - Giữ khung v2 (Horner + DCE + fallback về v2 baseline).
+  - Khi dựng target `T`:
+    1. Nếu có sẵn / ghép 1 phép trực tiếp -> dùng luôn.
+    2. Thử dạng trực tiếp `a*b + c` / `a*b - c` với `a,b,c` là giá trị đã có.
+    3. Chọn kế hoạch rẻ nhất giữa:
+       - Horner base `B` (mở rộng tập base: gồm hằng số nhỏ + starting values + giá trị hiện có trong register).
+       - Quotient-remainder: `T = q*B + r` (hoặc `q*B - r` khi an toàn với `value_limit`), trong đó `q,r` có thể được dựng đệ quy.
+  - Ước lượng chi phí thô (bit-length / tồn tại trong register / chi phí base) để chọn plan.
+  - So sánh với `submission_v2.csv` theo từng puzzle, giữ lời giải tốt hơn.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v2 baseline: `537,696`
+  - Total v3: `512,534`
+  - Tiết kiệm thêm: `25,162` (**4.6796%** so với v2)
+  - Puzzle cải thiện: `428/1000`, giữ baseline v2: `559`, fallback lỗi: `0`, invalid: `0`
+  - Thời gian chạy: ~271s local.
+  - File: `submissions/submission_v3.csv`
+  - Script: `src/v3_solve.py`, `src/run_v3.py`
+  - Submission Kaggle: đã nộp thành công (`v3: Horner + quotrem + direct a*b+c decomposition (total 512534)`).
+- **Nhận xét:** Cải thiện rõ rệt ở các puzzle mà target có thể ghép từ tích/thương+cộng-trừ của giá trị đã có. Dư địa tiếp: tìm decomposition tốt hơn (bao gồm nhiều bước), thử nhiều thứ tự dựng target và giữ plan tốt nhất theo puzzle, chia sẻ trung gian có chủ đích, và local search trên chương trình đã sinh.
 
 ## Hướng phát triển tiếp theo
 
@@ -91,8 +114,10 @@
 - `src/v1_solve.py`: mô phỏng chương trình, DCE, tạo `submissions/submission_v1.csv`.
 - `src/v2_solve.py`: solver tổng hợp Horner (greedy base) cho từng puzzle.
 - `src/run_v2.py`: chạy v2 trên toàn bộ scored puzzles, validate, fallback baseline, tạo `submissions/submission_v2.csv`.
+- `src/v3_solve.py`: solver v3 (Horner + quotient/remainder + direct `a*b+c` decomposition).
+- `src/run_v3.py`: chạy v3, so sánh với `submission_v2.csv`, fallback baseline, tạo `submissions/submission_v3.csv`.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`, `submission_v2.csv`).
+- `submissions/`: file nộp (`submission_v1.csv`, `submission_v2.csv`, `submission_v3.csv`) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
