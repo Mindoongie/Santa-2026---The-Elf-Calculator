@@ -1,0 +1,23 @@
+# Data (download from Kaggle)
+data/
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+tmp_*.py
+
+# Generated submissions (can be regenerated)
+/submissions/
+
+# Local env
+.env
+.kaggle/

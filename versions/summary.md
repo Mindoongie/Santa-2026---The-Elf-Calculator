@@ -1,0 +1,102 @@
+# Tóm tắt hướng làm các version (Santa 2026 - The Elf Calculator)
+
+## Bối cảnh bài toán (tóm tắt nhanh)
+- 1.000 puzzle tính điểm (`scored_0001`..`scored_1000`), mỗi puzzle có `starting_values`, `targets` (tăng dần), `value_limit` (<= 10^18), 48 register.
+- Máy tính 48 register (0..47), khởi tạo bằng `starting_values`, còn lại undefined.
+- Lệnh: `[op, i, j, d]` với `op` in `{"+","-","*","/"}`; đọc `i,j` rồi ghi kết quả vào `d`.
+- Ràng buộc: nguồn phải defined; kết quả là số nguyên dương; `a-b` chỉ hợp lệ khi `a>b`; `a/b` phải chia đúng; mọi giá trị <= `value_limit`.
+- Mục tiêu: mọi target phải xuất hiện ít nhất một lần trong bất kỳ register nào tại một thời điểm nào đó.
+- Điểm = tổng số lệnh trên 1000 puzzle (**thấp hơn tốt hơn**). Không có partial credit; chương trình sai là bị reject.
+
+## Dữ liệu quan sát được (từ `puzzles.csv` / sample)
+- Scored: 1000 puzzle, số target trung bình ~26.9 (min 1, max 32), số starting values trung bình ~3.5.
+- Target rất lớn (tới ~10^15 trong scored_0001, và tối đa lên gần 10^18 ở một số puzzle), `value_limit` cũng có thể tới ~10^18.
+- `sample_submission.csv` baseline: **total 1,490,379** lệnh (mean 1490.38/puzzle, min 3, max 2873).
+
+## Version log
+
+### v1 - Baseline + Dead-Code Elimination (đã nộp)
+- **Ý tưởng:** dùng `sample_submission.csv` làm lời giải nền (đảm bảo hợp lệ 100%), sau đó tối ưu bằng phân tích sống/chết ngược (backward liveness / DCE) để loại lệnh không cần thiết.
+- **Cách làm:**
+  - Mô phỏng chương trình xuôi để xác định lệnh nào lần đầu tiên tạo ra một target (first-cover).
+  - Duyệt ngược: giữ lại lệnh nếu nó first-cover target hoặc ghi ra register mà lệnh cần thiết phía sau sẽ đọc.
+  - Lặp DCE đến điểm bất động; nếu kết quả không hợp lệ thì fallback về chương trình gốc.
+- **Kết quả:**
+  - Total trước (sample): `1,490,379`
+  - Total sau (v1): `1,490,376`
+  - Tiết kiệm: `3` lệnh (0.0002%), cải thiện ở 3/1000 puzzle, 0 lỗi.
+  - File: `submissions/submission_v1.csv`
+  - Script: `src/v1_solve.py`
+  - Submission Kaggle: đã nộp thành công với message `v1: sample baseline + dead-code elimination (total 1490376)`.
+- **Nhận xét:** sample gần như không có dead code. Muốn giảm điểm thực sự phải *tổng hợp lại chương trình* (synthesis) chứ không chỉ tối ưu hậu xử lý.
+
+### v2 - Horner synthesis (greedy base) + DCE (đã chạy local, tạo submission)
+- **Ý tưởng:** tự tổng hợp chương trình cho từng target bằng khai triển Horner theo cơ số (base), thay vì dựa vào sample.
+- **Cách làm:**
+  - Giữ `starting_values` ở các register ban đầu; dành register scratch cho tính toán.
+  - Đảm bảo có hằng số `1` (tạo bằng `v / v`).
+  - Với mỗi target (xét tăng dần, bỏ qua target đã có sẵn):
+    1. Thử ghép 1 phép từ các giá trị đang có.
+    2. Nếu không được, chọn base tốt (heuristic theo chi phí ước lượng) trong tập {2,3,4,5,6,8,10,16,100,256,1000,1024,...} và các starting values.
+    3. Dựng target theo Horner: `T = (((d_k*B + d_{k-1})*B + ...)*B + d_0)`, các chữ số dựng đệ quy (base 2 cho chữ số nhỏ).
+  - Áp dụng DCE hậu xử lý.
+  - Nếu solver lỗi hoặc tệ hơn baseline trên puzzle nào thì fallback về v1 baseline cho puzzle đó.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v1 baseline: `1,490,376`
+  - Total v2: `537,696`
+  - Tiết kiệm: `952,680` (**63.9221%**)
+  - Puzzle cải thiện: `999/1000` (1 puzzle giữ baseline), `0` fallback lỗi, `0` invalid.
+  - Thời gian chạy: ~29s local.
+  - File: `submissions/submission_v2.csv`
+  - Script: `src/v2_solve.py`, `src/run_v2.py`
+  - Submission Kaggle: **chưa nộp** trong phiên này (cần nộp thủ công/phiên sau nếu muốn ghi điểm).
+- **Nhận xét:** Horner cơ số tự chọn cho cải thiện rất lớn so với sample. Còn nhiều dư địa: chọn base tối ưu hơn theo từng target/puzzle, chia sẻ intermediate giữa nhiều target, thử decomposition dạng `a*b+c`, và tối ưu thứ tự dựng target.
+
+## Hướng phát triển tiếp theo
+
+### v2 - Tổng hợp target bằng dựng hằng số + decomposition (ưu tiên cao)
+- Mục tiêu: thay chương trình mẫu bằng chương trình tự sinh tốt hơn.
+- Hướng tiếp cận:
+  1. Dựng `1` nhanh: `x / x -> 1` (1 lệnh) từ bất kỳ starting value `x`.
+  2. Dựng các hằng số nhỏ hữu ích (`2,3,...`) và/hoặc dùng starting values sẵn có.
+  3. Với mỗi target `T`, thử các cách biểu diễn ngắn:
+     - **Binary / double-and-add**: xây theo bit (nhân 2 + cộng bit), chi phí ~ O(log2(T)).
+     - **Horner theo cơ số B**: `T = (((d_k*B + d_{k-1})*B + ...)*B + d_0)`, chọn `B` (2, power-of-two, hoặc giá trị có sẵn) để giảm số bước.
+     - **Phân tích nhân/cộng**: tìm `T = a*b (+/- c)` với `a,b,c` là giá trị đã có hoặc dễ dựng.
+  4. Chọn biểu diễn có số lệnh ít nhất; cập nhật tập giá trị đang có trong register.
+- Cần có bộ đánh giá trên `practice_puzzles.csv` (có `lower_bound`, `family`, `design_tier`) để so sánh.
+
+### v3 - Tối ưu đa target (chia sẻ biểu thức con)
+- Các target trong cùng puzzle có thể chia sẻ trung gian (ví dụ cùng nhân tử, cùng prefix Horner, cùng giá trị lớn).
+- Hướng tiếp cận:
+  - Sắp xếp thứ tự dựng target (không bắt buộc theo thứ tự list) để tận dụng giá trị đã tạo.
+  - Heuristic chọn "anchor/base" chung cho cả puzzle.
+  - Dùng beam search nhỏ để chọn chuỗi dựng có tổng chi phí thấp.
+  - Tận dụng 48 register: giữ lại các intermediate "đắt nhưng dùng lại nhiều".
+
+### v4 - Tìm kiếm cục bộ / tái tổng hợp từng đoạn
+- Lấy lời giải v2/v3, cắt theo cửa sổ và thử tái tổng hợp đoạn với chi phí thấp hơn.
+- Peephole nâng cao: nhận dạng mẫu (nhân liên tiếp, cộng lặp, dựng hằng số) và thay bằng chuỗi ngắn hơn.
+- Thử depth-limited search (depth 2-4) cho các target/giá trị trung gian nhỏ.
+
+### v5 - Solver theo họ puzzle (family-specific) + chạy trên Kaggle nếu cần
+- `practice_puzzles.csv` có `family` (`independent`, `shared`, `multiplicative`, `mixed`, `tiny`) và `design_tier`.
+- Phân tích pattern theo family để chọn chiến lược:
+  - `multiplicative`: ưu tiên phân tích nhân/chia.
+  - `shared`: ưu tiên chia sẻ intermediate.
+  - `independent`: tối ưu từng target độc lập.
+- Nếu cần chạy thử nghiệm nặng (search lớn), đóng gói notebook/script và chạy trên Kaggle (theo yêu cầu "nếu train thì dùng kaggle").
+
+## Cấu trúc code hiện tại
+- `src/v1_solve.py`: mô phỏng chương trình, DCE, tạo `submissions/submission_v1.csv`.
+- `src/v2_solve.py`: solver tổng hợp Horner (greedy base) cho từng puzzle.
+- `src/run_v2.py`: chạy v2 trên toàn bộ scored puzzles, validate, fallback baseline, tạo `submissions/submission_v2.csv`.
+- `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`, `submission_v2.csv`).
+- `versions/summary.md`: file này.
+
+## Ghi chú kỹ thuật quan trọng cho version sau
+- Luôn validate bằng simulator trước khi ghi submission (kiểm tra: index hợp lệ, nguồn defined, luật `-`/`/`, `value_limit`, phủ đủ mọi target).
+- Không được để giá trị trung gian vượt `value_limit` dù kết quả cuối có nhỏ hơn.
+- Dùng CSV writer/`json.dumps` chuẩn để escape JSON trong ô CSV.
+- Khi so sánh version, báo cáo: tổng điểm, số puzzle cải thiện, worst-case bước/puzzle, và có/không lỗi.
