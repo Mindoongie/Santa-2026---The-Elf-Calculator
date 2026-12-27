@@ -158,19 +158,27 @@
   - Submission Kaggle: đã nộp (`v8: derived-base quotrem search (total 490582)`).
 - **Nhận xét:** Gain nhỏ nhưng có thật.
 
-### v9 - Kaggle compute run (đang chạy trên Kaggle, chưa có kết quả cuối)
-- **Ý tưởng:** đưa toàn bộ compute lên Kaggle theo quy định mới; bắt đầu từ solver mạnh nhất (v8) + bổ sung ứng viên base từ GCD target để khai thác cấu trúc chung.
+### v9 - Kaggle compute run + merge với v8 (đã nộp)
+- **Ý tưởng:** chuyển compute sang Kaggle theo quy định mới; chạy solver v8 + bổ sung base candidate từ GCD target trên Kaggle, sau đó merge với v8 để giữ best-per-puzzle.
 - **Cách làm:**
   - Đóng gói solver thành Kaggle kernel script (`kaggle_kernels/v9/v9_solver.py`, `kernel-metadata.json`).
   - Thêm base candidate từ GCD toàn bộ target còn lại / GCD cặp target.
   - Chạy trên Kaggle kernel (CPU, no internet, competition data `santa-2026`).
-  - Kernel versions đã push:
-    - v1: push ban đầu (lỗi đường dẫn dữ liệu).
-    - v2: sửa patch nhưng gặp lỗi đường dẫn dữ liệu.
-    - v3: auto-detect `DATA_DIR` trong `/kaggle/input` (đang chạy).
+  - Kernel versions:
+    - v1: lỗi đường dẫn dữ liệu.
+    - v2: lỗi đường dẫn dữ liệu.
+    - v3: auto-detect `DATA_DIR` trong `/kaggle/input` → chạy thành công.
+  - Tải output Kaggle (`kaggle_kernels/v9_out/submission.csv`), validate + DCE, merge best-per-puzzle với `submission_v8.csv`.
   - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v9-solver
-- **Kết quả:** chưa có (kernel đang chạy). Khi có `submission.csv` sẽ tải về, validate, submit Kaggle và cập nhật mục này.
-- **Nhận xét:** đây là bước chuyển hạ tầng compute sang Kaggle; để có đột phá thực sự cần v9.x đổi thuật toán (shared-basis/global planner + search 2 tầng).
+- **Kết quả:**
+  - Kaggle kernel v3 (fresh solve từ sample baseline): `539,366`
+  - v8 baseline: `490,582`
+  - v9 merge (best v8 + v9k): `489,951`
+  - Tiết kiệm thêm: `631` (**0.1285%** so với v8; giảm **67.12%** so với sample `1,490,379`)
+  - Puzzle v9k tốt hơn v8: `28/1000`
+  - File: `submissions/submission_v9.csv`
+  - Submission Kaggle: đã nộp (`v9: kaggle-run v8-solver + GCD bases merged with v8 (total 489951)`).
+- **Nhận xét:** v9 hoàn tất quy trình chạy trên Kaggle nhưng gain còn nhỏ (vì thuật toán lõi vẫn gần v8). Đây chưa phải đột phá. Muốn xuống ~100k cần v9.1+ với planner chia sẻ basis toàn puzzle/search 2 tầng thực sự.
 
 ## Hướng phát triển tiếp theo
 
@@ -232,6 +240,7 @@
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
 - **Quy định mới:** từ v9 trở đi, nếu cần chạy compute/train/search nặng thì chạy trên **Kaggle** (notebook/kernel), không chỉ chạy local.
+- **Quy định workflow:** chỉ **push GitHub sau khi version đã submit xong**.
 - Luôn validate bằng simulator trước khi ghi submission (kiểm tra: index hợp lệ, nguồn defined, luật `-`/`/`, `value_limit`, phủ đủ mọi target).
 - Không được để giá trị trung gian vượt `value_limit` dù kết quả cuối có nhỏ hơn.
 - Dùng CSV writer/`json.dumps` chuẩn để escape JSON trong ô CSV.
