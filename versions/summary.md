@@ -107,7 +107,24 @@
   - File: `submissions/submission_v5.csv` (giống baseline)
   - Script: `src/v5_solve.py`, `src/run_v5.py`
   - Submission Kaggle: **không nộp** (không có cải thiện so với v4).
-- **Nhận xét:** Thứ tự `short` không mang thêm gain trên baseline đã gồm `asc/desc`. Cần cải tiến thuật toán thực sự (không chỉ đổi order): decomposition mạnh hơn, search có giới hạn theo trạng thái, hoặc tối ưu lại chương trình đã sinh.
+- **Nhận xét:** Thứ tự `short` không mang thêm gain trên baseline đã gồm `asc/desc`.
+
+### v6 - Giữ target/intermediate để tái sử dụng (đã nộp)
+- **Ý tưởng:** khi một target được dựng xong, giữ giá trị đó trong register (soft-keep) để các target sau có thể dùng làm base/operand, thay vì bị ghi đè sớm.
+- **Cách làm:**
+  - Dựa trên solver v4.
+  - Thêm `soft_keep` cho register chứa target đã sinh; `get_scratch()` ưu tiên ghi đè register không giữ giá trị hữu ích.
+  - Vẫn thử 2 thứ tự `asc/desc`, DCE + validate + fallback baseline v4.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v4 baseline: `494,057`
+  - Total v6: `490,945`
+  - Tiết kiệm thêm: `3,112` (**0.6299%** so với v4)
+  - Puzzle cải thiện: `99/1000`, giữ baseline v4: `901`, fallback lỗi: `0`, invalid: `0`
+  - Thời gian chạy: ~1171s local.
+  - File: `submissions/submission_v6.csv`
+  - Script: `src/v6_solve.py`, `src/run_v6.py`
+  - Submission Kaggle: đã nộp (`v6: keep target intermediates reusable + multi-order (total 490945)`).
+- **Nhận xét:** Gain nhỏ nhưng ổn định, xác nhận việc tái sử dụng target/intermediate có ích. Dư địa tiếp: chọn có chủ đích intermediate nào nên giữ (theo tần suất dùng làm base), decomposition sâu hơn, và local search/rewrite.
 
 ## Hướng phát triển tiếp theo
 
@@ -154,8 +171,10 @@
 - `src/run_v4.py`: chạy v4 với nhiều thứ tự (`asc/desc`), chọn best theo puzzle, tạo `submissions/submission_v4.csv`.
 - `src/v5_solve.py`: solver v5 (giống v4, dùng cho thử nghiệm order).
 - `src/run_v5.py`: chạy v5 với nhiều thứ tự (`asc/desc/short`), baseline v4.
+- `src/v6_solve.py`: solver v6 (v4 + soft-keep target/intermediate registers).
+- `src/run_v6.py`: chạy v6 (asc/desc), baseline v4.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`..`submission_v5.csv`) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`..`submission_v6.csv`) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
