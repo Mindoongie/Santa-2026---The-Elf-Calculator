@@ -137,9 +137,26 @@
   - Tiết kiệm thêm: `0` (0.0000%)
   - Puzzle cải thiện: `0/1000`
   - Thời gian chạy: ~3167s local.
-  - Script: `src/v7_solve.py`, `src/run_v7.py` (đã sửa output path sang `submission_v7.csv` cho lần chạy sau; lần chạy này không tạo file mới).
+  - Script: `src/v7_solve.py`, `src/run_v7.py`
   - Submission Kaggle: **không nộp** (không cải thiện).
-- **Nhận xét:** Ưu tiên target dễ trước không giúp thêm trên chiến lược hiện tại. Cần thay đổi mạnh hơn: planner toàn cục hoặc local rewrite chương trình.
+- **Nhận xét:** Ưu tiên target dễ trước không giúp thêm trên chiến lược hiện tại.
+
+### v8 - Derived-base quotient/remainder search (đã nộp)
+- **Ý tưởng:** ngoài base cố định/giá trị hiện có, thử các base suy ra từ giá trị hiện có `v`: `b = floor(T/v)` hoặc `b = floor(T/v)+1` để `q = floor(T/b)` gần `v` (rẻ khi `v` đã có).
+- **Cách làm:**
+  - Dựa trên v6.
+  - Khi chọn plan cho target `T`, ngoài Horner/quotrem trên base candidates hiện có, thử thêm các base `T//v`, `T//v+1` (v là giá trị đang có trong register).
+  - Vẫn dùng cost estimate thô + DCE + validate + fallback baseline v6; thử 2 order `asc/desc`.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v6 baseline: `490,945`
+  - Total v8: `490,582`
+  - Tiết kiệm thêm: `363` (**0.0739%** so với v6)
+  - Puzzle cải thiện: `33/1000`, giữ baseline v6: `967`, fallback lỗi: `0`, invalid: `0`
+  - Thời gian chạy: ~3804s local (lâu hơn do tăng số base candidate).
+  - File: `submissions/submission_v8.csv`
+  - Script: `src/v8_solve.py`, `src/run_v8.py`
+  - Submission Kaggle: đã nộp (`v8: derived-base quotrem search (total 490582)`).
+- **Nhận xét:** Gain nhỏ nhưng có thật. Hướng tiếp: giới hạn/caching ứng viên base thông minh để giảm thời gian, thêm search 2 tầng mạnh hơn cho target đắt, và local rewrite các puzzle cải thiện biên.
 
 ## Hướng phát triển tiếp theo
 
@@ -190,8 +207,10 @@
 - `src/run_v6.py`: chạy v6 (asc/desc), baseline v4.
 - `src/v7_solve.py`: solver v7 (v6 + order `easy`).
 - `src/run_v7.py`: chạy v7 (`asc/desc/easy`), baseline v6.
+- `src/v8_solve.py`: solver v8 (v6 + derived-base quotrem candidates).
+- `src/run_v8.py`: chạy v8 (`asc/desc`), baseline v6.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`..`submission_v6.csv`) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`..`submission_v8.csv`, trừ các bản không tạo) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
