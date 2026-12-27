@@ -52,7 +52,7 @@
   - Submission Kaggle: đã nộp (`v2: Horner synthesis greedy base + DCE (total 537696)`).
 - **Nhận xét:** Horner cơ số tự chọn cho cải thiện rất lớn so với sample. Còn dư địa: chọn base tốt hơn, chia sẻ intermediate giữa nhiều target, decomposition `a*b+c`, tối ưu thứ tự dựng target.
 
-### v3 - Horner + quotient/remainder decomposition + 2-op direct (đã chạy local, tạo submission)
+### v3 - Horner + quotient/remainder decomposition + 2-op direct (đã nộp)
 - **Ý tưởng:** mở rộng v2 bằng cách thử nhiều dạng phân tích hơn cho mỗi target, tận dụng các giá trị đã có trong register (starting values + intermediate/target đã dựng).
 - **Cách làm:**
   - Giữ khung v2 (Horner + DCE + fallback về v2 baseline).
@@ -72,8 +72,26 @@
   - Thời gian chạy: ~271s local.
   - File: `submissions/submission_v3.csv`
   - Script: `src/v3_solve.py`, `src/run_v3.py`
-  - Submission Kaggle: đã nộp thành công (`v3: Horner + quotrem + direct a*b+c decomposition (total 512534)`).
-- **Nhận xét:** Cải thiện rõ rệt ở các puzzle mà target có thể ghép từ tích/thương+cộng-trừ của giá trị đã có. Dư địa tiếp: tìm decomposition tốt hơn (bao gồm nhiều bước), thử nhiều thứ tự dựng target và giữ plan tốt nhất theo puzzle, chia sẻ trung gian có chủ đích, và local search trên chương trình đã sinh.
+  - Submission Kaggle: đã nộp (`v3: Horner + quotrem + direct a*b+c decomposition (total 512534)`).
+- **Nhận xét:** Cải thiện rõ rệt ở các puzzle mà target có thể ghép từ tích/thương+cộng-trừ của giá trị đã có.
+
+### v4 - Multi-order search (asc/desc) trên solver v3 (đã nộp)
+- **Ý tưởng:** cùng một solver nhưng thứ tự dựng target khác nhau sẽ tạo intermediate khác nhau; thử nhiều thứ tự và giữ kết quả tốt nhất cho từng puzzle.
+- **Cách làm:**
+  - Dùng solver v3 (Horner + quotrem + direct decomposition).
+  - Chạy với 2 thứ tự target: `asc` (tăng dần) và `desc` (giảm dần).
+  - Với mỗi puzzle, chọn chương trình ngắn nhất trong các kết quả hợp lệ; fallback baseline v3 nếu không tốt hơn.
+  - Áp dụng DCE hậu xử lý, validate đầy đủ.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v3 baseline: `512,534`
+  - Total v4: `494,057`
+  - Tiết kiệm thêm: `18,477` (**3.6050%** so với v3)
+  - Puzzle cải thiện: `411/1000`, giữ baseline v3: `589`, fallback lỗi: `0`, invalid: `0`
+  - Thời gian chạy: ~622s local (2 order x 1000 puzzle).
+  - File: `submissions/submission_v4.csv`
+  - Script: `src/v4_solve.py`, `src/run_v4.py`
+  - Submission Kaggle: đã nộp (`v4: multi-order (asc/desc) + v3 solver (total 494057)`).
+- **Nhận xét:** Multi-order cho gain ổn định mà rủi ro thấp. Dư địa tiếp: thêm order khác (theo bit-length/cost), beam search nhỏ theo trạng thái register, cải thiện cost model, thử decomposition mạnh hơn (`(a*b+c)*d+e`), và local rewrite trên chương trình đã sinh.
 
 ## Hướng phát triển tiếp theo
 
@@ -116,8 +134,10 @@
 - `src/run_v2.py`: chạy v2 trên toàn bộ scored puzzles, validate, fallback baseline, tạo `submissions/submission_v2.csv`.
 - `src/v3_solve.py`: solver v3 (Horner + quotient/remainder + direct `a*b+c` decomposition).
 - `src/run_v3.py`: chạy v3, so sánh với `submission_v2.csv`, fallback baseline, tạo `submissions/submission_v3.csv`.
+- `src/v4_solve.py`: solver v4 (v3 + tham số thứ tự dựng target).
+- `src/run_v4.py`: chạy v4 với nhiều thứ tự (`asc/desc`), chọn best theo puzzle, tạo `submissions/submission_v4.csv`.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`, `submission_v2.csv`, `submission_v3.csv`) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`..`submission_v4.csv`) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
