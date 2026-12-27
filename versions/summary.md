@@ -124,7 +124,22 @@
   - File: `submissions/submission_v6.csv`
   - Script: `src/v6_solve.py`, `src/run_v6.py`
   - Submission Kaggle: đã nộp (`v6: keep target intermediates reusable + multi-order (total 490945)`).
-- **Nhận xét:** Gain nhỏ nhưng ổn định, xác nhận việc tái sử dụng target/intermediate có ích. Dư địa tiếp: chọn có chủ đích intermediate nào nên giữ (theo tần suất dùng làm base), decomposition sâu hơn, và local search/rewrite.
+- **Nhận xét:** Gain nhỏ nhưng ổn định, xác nhận việc tái sử dụng target/intermediate có ích.
+
+### v7 - Thử order `easy` (không cải thiện)
+- **Ý tưởng:** dựng các target "dễ" trước (ước lượng cost thấp) để tạo intermediate có thể tái dùng cho target khó.
+- **Cách làm:**
+  - Dựa trên v6.
+  - Thêm order `easy` (sort theo `estimate_val_cost` rồi giá trị), chạy `asc/desc/easy`, baseline v6.
+- **Kết quả (trên 1000 puzzle scored, chạy local):**
+  - Total v6 baseline: `490,945`
+  - Total v7: `490,945`
+  - Tiết kiệm thêm: `0` (0.0000%)
+  - Puzzle cải thiện: `0/1000`
+  - Thời gian chạy: ~3167s local.
+  - Script: `src/v7_solve.py`, `src/run_v7.py` (đã sửa output path sang `submission_v7.csv` cho lần chạy sau; lần chạy này không tạo file mới).
+  - Submission Kaggle: **không nộp** (không cải thiện).
+- **Nhận xét:** Ưu tiên target dễ trước không giúp thêm trên chiến lược hiện tại. Cần thay đổi mạnh hơn: planner toàn cục hoặc local rewrite chương trình.
 
 ## Hướng phát triển tiếp theo
 
@@ -173,6 +188,8 @@
 - `src/run_v5.py`: chạy v5 với nhiều thứ tự (`asc/desc/short`), baseline v4.
 - `src/v6_solve.py`: solver v6 (v4 + soft-keep target/intermediate registers).
 - `src/run_v6.py`: chạy v6 (asc/desc), baseline v4.
+- `src/v7_solve.py`: solver v7 (v6 + order `easy`).
+- `src/run_v7.py`: chạy v7 (`asc/desc/easy`), baseline v6.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
 - `submissions/`: file nộp (`submission_v1.csv`..`submission_v6.csv`) (không commit).
 - `versions/summary.md`: file này.
