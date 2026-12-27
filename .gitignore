@@ -21,3 +21,6 @@ tmp_*.py
 # Local env
 .env
 .kaggle/
+
+# Kaggle kernel outputs
+kaggle_kernels/*_out/

@@ -2,11 +2,18 @@
 # Kaggle kernel: v9 solver (v8 + extra orders)
 # Outputs submission.csv in /kaggle/working
 
-import json, os, time
+import json, os, time, math
 import pandas as pd
 
 DATA_DIR = '/kaggle/input/santa-2026'
 OUT_DIR = '/kaggle/working'
+if not os.path.exists(os.path.join(DATA_DIR,'puzzles.csv')):
+    # auto-detect
+    base='/kaggle/input'
+    for root,dirs,files in os.walk(base):
+        if 'puzzles.csv' in files:
+            DATA_DIR=root
+            break
 
 import json
 import os
@@ -497,6 +504,23 @@ class Solver:
 
         # choose base: include fixed + existing values as potential bases
         base_candidates = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 32, 64, 100, 128, 256, 512, 1000, 1024, 2048, 4096, 8192, 10**4, 10**5, 10**6]
+        tgts = [t for t in self.targets if t in self.remaining]
+        if len(tgts) >= 2:
+            g = tgts[0]
+            for t in tgts[1:]:
+                g = math.gcd(g, t)
+                if g == 1:
+                    break
+            if 1 < g <= self.limit:
+                base_candidates.append(g)
+        try:
+            import itertools as _it
+            for a,bv in list(_it.combinations(tgts[:10],2))[:20]:
+                g=math.gcd(a,bv)
+                if 1 < g <= self.limit:
+                    base_candidates.append(g)
+        except Exception:
+            pass
         for v in self.sv:
             if 2 <= v <= self.limit:
                 base_candidates.append(v)

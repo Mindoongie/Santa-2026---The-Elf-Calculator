@@ -156,7 +156,21 @@
   - File: `submissions/submission_v8.csv`
   - Script: `src/v8_solve.py`, `src/run_v8.py`
   - Submission Kaggle: đã nộp (`v8: derived-base quotrem search (total 490582)`).
-- **Nhận xét:** Gain nhỏ nhưng có thật. Hướng tiếp: giới hạn/caching ứng viên base thông minh để giảm thời gian, thêm search 2 tầng mạnh hơn cho target đắt, và local rewrite các puzzle cải thiện biên.
+- **Nhận xét:** Gain nhỏ nhưng có thật.
+
+### v9 - Kaggle compute run (đang chạy trên Kaggle, chưa có kết quả cuối)
+- **Ý tưởng:** đưa toàn bộ compute lên Kaggle theo quy định mới; bắt đầu từ solver mạnh nhất (v8) + bổ sung ứng viên base từ GCD target để khai thác cấu trúc chung.
+- **Cách làm:**
+  - Đóng gói solver thành Kaggle kernel script (`kaggle_kernels/v9/v9_solver.py`, `kernel-metadata.json`).
+  - Thêm base candidate từ GCD toàn bộ target còn lại / GCD cặp target.
+  - Chạy trên Kaggle kernel (CPU, no internet, competition data `santa-2026`).
+  - Kernel versions đã push:
+    - v1: push ban đầu (lỗi đường dẫn dữ liệu).
+    - v2: sửa patch nhưng gặp lỗi đường dẫn dữ liệu.
+    - v3: auto-detect `DATA_DIR` trong `/kaggle/input` (đang chạy).
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v9-solver
+- **Kết quả:** chưa có (kernel đang chạy). Khi có `submission.csv` sẽ tải về, validate, submit Kaggle và cập nhật mục này.
+- **Nhận xét:** đây là bước chuyển hạ tầng compute sang Kaggle; để có đột phá thực sự cần v9.x đổi thuật toán (shared-basis/global planner + search 2 tầng).
 
 ## Hướng phát triển tiếp theo
 
@@ -209,8 +223,11 @@
 - `src/run_v7.py`: chạy v7 (`asc/desc/easy`), baseline v6.
 - `src/v8_solve.py`: solver v8 (v6 + derived-base quotrem candidates).
 - `src/run_v8.py`: chạy v8 (`asc/desc`), baseline v6.
+- `src/v9_solve.py`: solver v9 (v8 + GCD-based base candidates, dùng cho Kaggle).
+- `src/run_v9.py`: runner local cho v9.
+- `kaggle_kernels/v9/`: Kaggle kernel script + metadata cho v9.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
-- `submissions/`: file nộp (`submission_v1.csv`..`submission_v8.csv`, trừ các bản không tạo) (không commit).
+- `submissions/`: file nộp (`submission_v1.csv`..`) (không commit).
 - `versions/summary.md`: file này.
 
 ## Ghi chú kỹ thuật quan trọng cho version sau
