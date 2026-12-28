@@ -1,0 +1,688 @@
+import json
+import os
+import time
+from typing import List, Optional, Dict, Set, Tuple
+
+import pandas as pd
+
+OPS = {'+', '-', '*', '/'}
+
+
+def apply_op(op, a, b):
+    if op == '+':
+        return a + b
+    if op == '-':
+        return a - b if a > b else None
+    if op == '*':
+        return a * b
+    if op == '/':
+        return a // b if b != 0 and a % b == 0 else None
+    return None
+
+
+def simulate(starting_values: List[int], targets: List[int], value_limit: int, program: List[list], num_registers: int = 48):
+    regs = [None] * num_registers
+    for i, v in enumerate(starting_values):
+        if i >= num_registers:
+            return False, f'starting value index {i} out of range', 0, 0
+        regs[i] = v
+    target_set = set(targets)
+    remaining = set(targets)
+    for v in regs:
+        if v is not None and v in remaining:
+            remaining.discard(v)
+    for step, ins in enumerate(program):
+        if not isinstance(ins, list) or len(ins) != 4:
+            return False, f'step {step}: bad format', len(target_set) - len(remaining), step
+        op, i, j, d = ins
+        if op not in OPS or not all(isinstance(x, int) for x in (i, j, d)):
+            return False, f'step {step}: bad op/indices', len(target_set) - len(remaining), step
+        if not (0 <= i < num_registers and 0 <= j < num_registers and 0 <= d < num_registers):
+            return False, f'step {step}: oob', len(target_set) - len(remaining), step
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            return False, f'step {step}: undef src i={i} v={a} j={j} v={b}', len(target_set) - len(remaining), step
+        res = apply_op(op, a, b)
+        if res is None or res <= 0 or res > value_limit:
+            return False, f'step {step}: bad result op={op} a={a} b={b} res={res} limit={value_limit}', len(target_set) - len(remaining), step
+        regs[d] = res
+        if res in remaining:
+            remaining.discard(res)
+    ok = len(remaining) == 0
+    return ok, ('' if ok else f'missing {len(remaining)}'), len(target_set) - len(remaining), len(program)
+
+
+class Solver:
+    def __init__(self, starting_values: List[int], targets: List[int], value_limit: int, num_registers: int = 48):
+        self.sv = list(starting_values)
+        self.targets = list(targets)
+        self.limit = value_limit
+        self.n = num_registers
+        self.regs: List[Optional[int]] = [None] * num_registers
+        for i, v in enumerate(starting_values):
+            self.regs[i] = v
+        self.program: List[list] = []
+        self.target_set = set(targets)
+        self.remaining: Set[int] = set(targets)
+        for v in self.regs:
+            if v is not None and v in self.remaining:
+                self.remaining.discard(v)
+        # reserved registers: keep starting values at their positions
+        self.reserved: Set[int] = set(range(len(starting_values)))
+        # we also reserve a register for constant 1 if we create it
+        self.one_reg: Optional[int] = None
+        # map value -> some register holding it (best-effort)
+        self.val_reg: Dict[int, int] = {}
+        for i, v in enumerate(self.regs):
+            if v is not None:
+                self.val_reg.setdefault(v, i)
+
+    def snapshot(self):
+        return (list(self.regs), list(self.program), set(self.remaining), set(self.soft_keep), dict(self.val_reg), self.one_reg, set(self.reserved))
+
+    def restore(self, snap):
+        regs, program, remaining, soft_keep, val_reg, one_reg, reserved = snap
+        self.regs = list(regs)
+        self.program = list(program)
+        self.remaining = set(remaining)
+        self.soft_keep = set(soft_keep)
+        self.val_reg = dict(val_reg)
+        self.one_reg = one_reg
+        self.reserved = set(reserved)
+
+
+    def emit(self, op: str, i: int, j: int, d: int):
+        a, b = self.regs[i], self.regs[j]
+        res = apply_op(op, a, b)
+        if res is None or res <= 0 or res > self.limit:
+            raise ValueError(f'bad emit {op} {i}({a}) {j}({b})->{d} = {res} limit={self.limit}')
+        self.program.append([op, i, j, d])
+        # update val_reg: remove old mapping for d if it pointed here
+        old = self.regs[d]
+        if old is not None and self.val_reg.get(old) == d:
+            del self.val_reg[old]
+        self.regs[d] = res
+        self.val_reg.setdefault(res, d)
+        if res in self.remaining:
+            self.remaining.discard(res)
+        return res
+
+    def find_reg_with_value(self, v: int) -> Optional[int]:
+        r = self.val_reg.get(v)
+        if r is not None and self.regs[r] == v:
+            return r
+        # scan
+        for i, rv in enumerate(self.regs):
+            if rv == v:
+                self.val_reg[v] = i
+                return i
+        return None
+
+    def get_scratch(self, forbid: Set[int] = None) -> int:
+        forbid = forbid or set()
+        # prefer undefined non-reserved
+        for i in range(self.n):
+            if i not in forbid and i not in self.reserved and self.regs[i] is None:
+                return i
+        # prefer defined but non-reserved, non-one_reg, not holding a target-needed? (targets only need to appear once)
+        for i in range(self.n):
+            if i in forbid or i in self.reserved:
+                continue
+            if self.one_reg is not None and i == self.one_reg:
+                continue
+            return i
+        # last resort: any not in forbid
+        for i in range(self.n):
+            if i not in forbid:
+                return i
+        return self.n - 1
+
+    def ensure_one(self) -> int:
+        r = self.find_reg_with_value(1)
+        if r is not None:
+            self.one_reg = r
+            return r
+        # create 1 from any starting value: s / s = 1
+        src = None
+        for i in range(self.n):
+            if self.regs[i] is not None and self.regs[i] > 0:
+                src = i
+                break
+        if src is None:
+            raise ValueError('no defined register to create 1')
+        dst = self.get_scratch()
+        self.emit('/', src, src, dst)
+        self.one_reg = dst
+        self.reserved.add(dst)
+        return dst
+
+    def ensure_const_small(self, val: int) -> int:
+        """Ensure a small constant (>=1) exists in some register. Returns reg."""
+        r = self.find_reg_with_value(val)
+        if r is not None:
+            return r
+        if val == 1:
+            return self.ensure_one()
+        one = self.ensure_one()
+        # build by adding 1s or doubling; simple for small val
+        # find best way using existing small values
+        # try 1-op from existing
+        r2 = self.try_make_one_op(val, set())
+        if r2 is not None:
+            return r2
+        # build up from 1: use binary decomposition for the constant
+        dst = self.get_scratch(forbid={one})
+        self.build_horner_into(val, 2, one, None, dst, forbid_extra=set())
+        return self.find_reg_with_value(val)
+
+    def try_make_one_op(self, target: int, forbid: Set[int]) -> Optional[int]:
+        if target <= 0 or target > self.limit:
+            return None
+        r = self.find_reg_with_value(target)
+        if r is not None:
+            return r
+        # scan existing values
+        vals = []
+        for i, v in enumerate(self.regs):
+            if v is not None:
+                vals.append((v, i))
+        # limit scan size
+        for v1, i in vals:
+            # plus
+            v2 = target - v1
+            if v2 > 0:
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('+', i, j, dst)
+                    return dst
+            # minus v1 - v2 = target
+            v2 = v1 - target
+            if v2 > 0:
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('-', i, j, dst)
+                    return dst
+            # minus v2 - v1 = target
+            v2 = target + v1
+            if v2 <= self.limit:
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('-', j, i, dst)
+                    return dst
+            # mul
+            if v1 != 0 and target % v1 == 0:
+                v2 = target // v1
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('*', i, j, dst)
+                    return dst
+            # div v1 / v2 = target
+            if target != 0 and v1 % target == 0:
+                v2 = v1 // target
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('/', i, j, dst)
+                    return dst
+            # div v2 / v1 = target
+            v2 = target * v1
+            if 0 < v2 <= self.limit:
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid=forbid | {i, j})
+                    self.emit('/', j, i, dst)
+                    return dst
+        return None
+
+    def build_horner_into(self, target: int, base: int, one_reg: int, base_reg: Optional[int], dst: int, forbid_extra: Set[int]):
+        """Build target into dst using Horner base representation. Assumes 1 exists. base>=2."""
+        if target <= 0 or target > self.limit:
+            raise ValueError(f'target out of range {target}')
+        r = self.find_reg_with_value(target)
+        if r is not None:
+            if r != dst:
+                # copy via +0? no zero. Or *1. Or /1.
+                self.emit('*', r, one_reg, dst)
+            return dst
+
+        # decompose target in base
+        digits = []
+        t = target
+        while t > 0:
+            digits.append(t % base)
+            t //= base
+        digits = list(reversed(digits))  # most significant first
+
+        # ensure base reg
+        if base == 1:
+            raise ValueError('base 1')
+        breg = base_reg
+        if breg is None or self.regs[breg] != base:
+            breg = self.find_reg_with_value(base)
+        if breg is None:
+            # build base
+            breg = self.get_scratch(forbid={dst, one_reg} | forbid_extra)
+            if base == 2:
+                self.emit('+', one_reg, one_reg, breg)
+            else:
+                # build base itself via horner base 2
+                self.build_horner_into(base, 2, one_reg, None, breg, forbid_extra | {dst})
+            breg = self.find_reg_with_value(base)
+
+        # build most significant digit
+        def ensure_digit(dval: int, forbid: Set[int]) -> int:
+            if dval < 0 or dval > self.limit:
+                raise ValueError('bad digit')
+            rr = self.find_reg_with_value(dval)
+            if rr is not None:
+                return rr
+            if dval == 0:
+                # need 0? but we only use positive integers; 0 not allowed as value.
+                raise ValueError('digit 0 should not be materialized')
+            if dval == 1:
+                return one_reg
+            # try 1-op
+            rr = self.try_make_one_op(dval, forbid)
+            if rr is not None:
+                return rr
+            # build digit (small) via base 2
+            tmp = self.get_scratch(forbid=forbid)
+            self.build_horner_into(dval, 2, one_reg, None, tmp, forbid)
+            rr = self.find_reg_with_value(dval)
+            if rr is None:
+                raise ValueError(f'failed to build digit {dval}')
+            return rr
+
+        # start with most significant digit
+        msd = digits[0]
+        if msd == 0:
+            # shouldn't happen
+            msd_reg = one_reg
+            self.emit('-', one_reg, one_reg, dst)  # impossible
+        msd_reg = ensure_digit(msd, forbid={dst, breg, one_reg} | forbid_extra)
+        if msd_reg != dst:
+            # move msd into dst: dst = msd * 1
+            self.emit('*', msd_reg, one_reg, dst)
+        # Horner steps
+        for dval in digits[1:]:
+            # dst = dst * base
+            self.emit('*', dst, breg, dst)
+            if dval == 0:
+                continue
+            dreg = ensure_digit(dval, forbid={dst, breg, one_reg} | forbid_extra)
+            # dst = dst + dreg
+            self.emit('+', dst, dreg, dst)
+        return dst
+
+    def estimate_val_cost(self, v: int, depth: int = 0) -> int:
+        """Rough cost to obtain value v given current register contents."""
+        if v <= 0 or v > self.limit:
+            return 10**9
+        if self.find_reg_with_value(v) is not None:
+            return 0
+        # 1-op?
+        # cheap check: small scan
+        if depth <= 0:
+            # just estimate via bit length
+            return max(1, v.bit_length() - 1)
+        # try to detect 1-op
+        vals = [rv for rv in self.regs if rv is not None]
+        vset = set(vals)
+        for a in vals:
+            b = v - a
+            if b > 0 and b in vset:
+                return 1
+            if a > v and (a - v) in vset:
+                return 1
+            b = v + a
+            if b <= self.limit and b in vset:
+                return 1
+            if a != 0 and v % a == 0 and (v // a) in vset:
+                return 1
+            if v != 0 and a % v == 0 and (a // v) in vset:
+                return 1
+            if a != 0:
+                b2 = v * a
+                if b2 <= self.limit and b2 in vset:
+                    return 1
+        return max(2, v.bit_length() - 1)
+
+    def estimate_horner_cost(self, target: int, base: int) -> int:
+        if base <= 1 or base > self.limit:
+            return 10**9
+        cost = 0
+        if self.find_reg_with_value(base) is None:
+            cost += max(1, base.bit_length())  # rough
+        dcount = 0
+        tmp = target
+        while tmp > 0:
+            d = tmp % base
+            tmp //= base
+            dcount += 1
+            if d == 0 or d == 1:
+                pass
+            elif self.find_reg_with_value(d) is not None:
+                pass
+            else:
+                cost += max(1, d.bit_length())
+        cost += max(0, dcount - 1) * 2  # mul + maybe add
+        # subtract for trailing/zero digits (no add)
+        tmp = target
+        while tmp > 0:
+            d = tmp % base
+            tmp //= base
+            if d == 0:
+                cost -= 1  # no add
+        return max(cost, 1)
+
+    def try_build_direct_decomp(self, target: int, one: int) -> bool:
+        """Try target = a*b (+/- c) or target = a+b etc using existing values."""
+        vals = []
+        for i, v in enumerate(self.regs):
+            if v is not None:
+                vals.append((v, i))
+        vset = {v for v, _ in vals}
+        # a*b == target
+        for v1, i in vals:
+            if v1 <= 1 or v1 > target:
+                continue
+            if target % v1 == 0:
+                v2 = target // v1
+                j = self.find_reg_with_value(v2)
+                if j is not None:
+                    dst = self.get_scratch(forbid={i, j})
+                    self.emit('*', i, j, dst)
+                    return True
+        # a*b + c == target or a*b - c == target
+        # try existing a,b
+        lim = min(len(vals), 80)
+        vals2 = vals[:lim]
+        best = None
+        for idx1 in range(len(vals2)):
+            v1, i = vals2[idx1]
+            if v1 <= 1:
+                continue
+            for idx2 in range(idx1, len(vals2)):
+                v2, j = vals2[idx2]
+                prod = v1 * v2
+                if prod <= 0 or prod > self.limit:
+                    continue
+                if prod == target:
+                    dst = self.get_scratch(forbid={i, j})
+                    self.emit('*', i, j, dst)
+                    return True
+                # +c
+                c = target - prod
+                if 0 < c <= self.limit:
+                    rc = self.find_reg_with_value(c)
+                    if rc is not None:
+                        # cost 2
+                        cand = (2, ('*+', i, j, rc))
+                        if best is None or cand[0] < best[0]:
+                            best = cand
+                    elif c == 1:
+                        cand = (2, ('*+1', i, j, one))
+                        if best is None or cand[0] < best[0]:
+                            best = cand
+                # -c
+                c = prod - target
+                if 0 < c <= self.limit:
+                    rc = self.find_reg_with_value(c)
+                    if rc is not None:
+                        cand = (2, ('*-', i, j, rc))
+                        if best is None or cand[0] < best[0]:
+                            best = cand
+        if best is not None:
+            _, opinfo = best
+            kind = opinfo[0]
+            if kind == '*+':
+                _, i, j, rc = opinfo
+                dst1 = self.get_scratch(forbid={i, j, rc})
+                self.emit('*', i, j, dst1)
+                dst2 = self.get_scratch(forbid={dst1, rc})
+                self.emit('+', dst1, rc, dst2)
+                return True
+            if kind == '*+1':
+                _, i, j, rc = opinfo
+                dst1 = self.get_scratch(forbid={i, j, rc})
+                self.emit('*', i, j, dst1)
+                dst2 = self.get_scratch(forbid={dst1, rc})
+                self.emit('+', dst1, rc, dst2)
+                return True
+            if kind == '*-':
+                _, i, j, rc = opinfo
+                dst1 = self.get_scratch(forbid={i, j, rc})
+                self.emit('*', i, j, dst1)
+                dst2 = self.get_scratch(forbid={dst1, rc})
+                self.emit('-', dst1, rc, dst2)
+                return True
+        return False
+
+    def build_value(self, target: int) -> bool:
+        if target <= 0 or target > self.limit:
+            return False
+        r = self.find_reg_with_value(target)
+        if r is not None:
+            if target in self.remaining:
+                self.remaining.discard(target)
+            return True
+
+        one = self.ensure_one()
+
+        # try 1-op
+        r = self.try_make_one_op(target, set())
+        if r is not None:
+            return True
+
+        # try a*b + c / a*b - c with existing values
+        if self.try_build_direct_decomp(target, one):
+            return True
+
+        # choose base: include fixed + existing values as potential bases
+        base_candidates = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 32, 64, 100, 128, 256, 512, 1000, 1024, 2048, 4096, 8192, 10**4, 10**5, 10**6]
+        for v in self.sv:
+            if 2 <= v <= self.limit:
+                base_candidates.append(v)
+        # add existing register values (useful as bases)
+        for v, _ in list(self.val_reg.items()):
+            if isinstance(v, int) and 2 <= v <= self.limit:
+                base_candidates.append(v)
+        # unique preserve order
+        seen = set(); bc = []
+        for b in base_candidates:
+            if b not in seen and 2 <= b <= self.limit:
+                seen.add(b); bc.append(b)
+
+        best_base = 2
+        best_cost = self.estimate_horner_cost(target, 2)
+        # also consider quotient form with existing base: target = q*B + r
+        best_plan = ('horner', best_base)
+        for b in bc:
+            c = self.estimate_horner_cost(target, b)
+            if c < best_cost:
+                best_cost = c
+                best_plan = ('horner', b)
+            # quotient decomposition using b as base (existing or not)
+            q, rem = divmod(target, b)
+            if q > 0:
+                # cost: build q + build b(if needed) + mul + build rem + add
+                cq = self.estimate_val_cost(q, 1)
+                cr = self.estimate_val_cost(rem, 1) if rem != 0 else 0
+                cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
+                c2 = cq + cb + 1 + cr + (1 if rem != 0 else 0)
+                if c2 < best_cost:
+                    best_cost = c2
+                    best_plan = ('quotrem', b, q, rem)
+            # ceil form: target = (q+1)*b - (b-rem)
+            if rem != 0:
+                q2 = q + 1
+                rem2 = b - rem
+                prod2 = q2 * b
+                if q2 > 0 and rem2 > 0 and prod2 <= self.limit:
+                    cq = self.estimate_val_cost(q2, 1)
+                    cr = self.estimate_val_cost(rem2, 1)
+                    cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
+                    c2 = cq + cb + 1 + cr + 1
+                    if c2 < best_cost:
+                        best_cost = c2
+                        best_plan = ('quotrem_sub', b, q2, rem2)
+
+        # execute plan
+        try:
+            if best_plan[0] == 'horner':
+                base = best_plan[1]
+                dst = self.get_scratch()
+                self.build_horner_into(target, base, one, None, dst, forbid_extra=set())
+                return self.find_reg_with_value(target) is not None
+            elif best_plan[0] == 'quotrem':
+                _, base, q, rem = best_plan
+                # ensure base
+                breg = self.find_reg_with_value(base)
+                if breg is None:
+                    breg = self.ensure_const_small(base)
+                # ensure q
+                qreg = self.find_reg_with_value(q)
+                if qreg is None:
+                    self.build_value(q)
+                    qreg = self.find_reg_with_value(q)
+                if qreg is None:
+                    raise ValueError('q build failed')
+                breg = self.find_reg_with_value(base)
+                if breg is None:
+                    breg = self.ensure_const_small(base)
+                dst = self.get_scratch(forbid={qreg, breg})
+                self.emit('*', qreg, breg, dst)
+                if rem != 0:
+                    rreg = self.find_reg_with_value(rem)
+                    if rreg is None:
+                        self.build_value(rem)
+                        rreg = self.find_reg_with_value(rem)
+                    if rreg is None:
+                        raise ValueError('rem build failed')
+                    dst2 = self.get_scratch(forbid={dst, rreg})
+                    self.emit('+', dst, rreg, dst2)
+                return self.find_reg_with_value(target) is not None
+            elif best_plan[0] == 'quotrem_sub':
+                _, base, q2, rem2 = best_plan
+                breg = self.find_reg_with_value(base)
+                if breg is None:
+                    breg = self.ensure_const_small(base)
+                qreg = self.find_reg_with_value(q2)
+                if qreg is None:
+                    self.build_value(q2)
+                    qreg = self.find_reg_with_value(q2)
+                if qreg is None:
+                    raise ValueError('q2 build failed')
+                breg = self.find_reg_with_value(base)
+                if breg is None:
+                    breg = self.ensure_const_small(base)
+                dst = self.get_scratch(forbid={qreg, breg})
+                self.emit('*', qreg, breg, dst)
+                rreg = self.find_reg_with_value(rem2)
+                if rreg is None:
+                    self.build_value(rem2)
+                    rreg = self.find_reg_with_value(rem2)
+                if rreg is None:
+                    raise ValueError('rem2 build failed')
+                dst2 = self.get_scratch(forbid={dst, rreg})
+                self.emit('-', dst, rreg, dst2)
+                return self.find_reg_with_value(target) is not None
+        except Exception:
+            # fallback: try base 2 horner
+            try:
+                dst = self.get_scratch()
+                self.build_horner_into(target, 2, one, None, dst, forbid_extra=set())
+                return self.find_reg_with_value(target) is not None
+            except Exception:
+                return False
+        return False
+
+    def _target_est_cost(self, t):
+        if self.find_reg_with_value(t) is not None:
+            return 0
+        # cheap estimate: 1-op or horner base2
+        c = self.estimate_horner_cost(t, 2)
+        # quick 1-op check via val set
+        vals = [rv for rv in self.regs if rv is not None]
+        vset = set(vals)
+        for a in vals:
+            if (t-a) in vset or (a-t) in vset or (t+a) in vset:
+                return 1
+            if a != 0 and t % a == 0 and (t//a) in vset:
+                return 1
+            if t != 0 and a % t == 0 and (a//t) in vset:
+                return 1
+            if a != 0:
+                b2=t*a
+                if b2 <= self.limit and b2 in vset:
+                    return 1
+        return c
+
+    def _solve_order(self, order):
+        remaining = [t for t in self.targets if t in self.remaining]
+        if order == 'asc':
+            remaining.sort()
+        elif order == 'desc':
+            remaining.sort(reverse=True)
+        elif order == 'short':
+            remaining.sort(key=lambda x: x.bit_length())
+        elif order == 'dynamic_cheap':
+            pass # handled below
+        elif order == 'dynamic_expensive':
+            pass
+        elif order == 'mod':
+            b = max(self.sv) if self.sv else 2
+            remaining.sort(key=lambda x:(x % b, x))
+        elif order == 'revmod':
+            b = max(self.sv) if self.sv else 2
+            remaining.sort(key=lambda x:(-(x % b), x))
+        else:
+            remaining.sort()
+
+        if order in ('dynamic_cheap','dynamic_expensive'):
+            while True:
+                rem = [t for t in self.targets if t in self.remaining]
+                if not rem:
+                    break
+                scored = [(self._target_est_cost(t), t) for t in rem]
+                scored.sort(reverse=(order=='dynamic_expensive'))
+                t = scored[0][1]
+                ok = self.build_value(t)
+                if not ok:
+                    one = self.ensure_one()
+                    for base in [2, 3, 10, max(2, min(self.sv))]:
+                        try:
+                            dst = self.get_scratch()
+                            self.build_horner_into(t, base, one, None, dst, forbid_extra=set())
+                            break
+                        except Exception:
+                            continue
+            return self.program
+
+        for t in remaining:
+            if t not in self.remaining:
+                continue
+            ok = self.build_value(t)
+            if not ok:
+                one = self.ensure_one()
+                built = False
+                for base in [2, 3, 10, max(2, min(self.sv))]:
+                    try:
+                        dst = self.get_scratch()
+                        self.build_horner_into(t, base, one, None, dst, forbid_extra=set())
+                        built = True
+                        break
+                    except Exception:
+                        continue
+        return self.program
+
+    def solve(self, order='asc') -> List[list]:
+        try:
+            self.ensure_one()
+        except Exception:
+            pass
+        return self._solve_order(order)

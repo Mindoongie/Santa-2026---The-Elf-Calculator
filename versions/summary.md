@@ -219,7 +219,22 @@
   - File: `submissions/submission_v12.csv`
   - Submission Kaggle: đã nộp (`v12: v4+dynamic orders on Kaggle merged with best (total 481429)`).
   - GitHub: push sau khi submit.
-- **Nhận xét:** đây là cải thiện thực sự sau chuỗi v10/v11 (do thêm order động thật sự, không phải bit_length trùng asc). Vẫn chưa phải đột phá tới ~100k, nhưng xác nhận hướng “đa chiến lược/order có ý nghĩa” có giá trị.
+- **Nhận xét:** đây là cải thiện thực sự sau chuỗi v10/v11 (do thêm order động thật sự). Vẫn chưa phải đột phá tới ~100k.
+
+### v15 - Thêm order mod/revmod (pure + merge) (đã nộp)
+- **Ý tưởng:** bổ sung order thật sự khác (theo modulo của starting value lớn nhất) để thay đổi intermediate sinh ra.
+- **Cách làm:**
+  - Dựa trên v12 solver (`src/v15_solve.py`, `kaggle_kernels/v15/`).
+  - Chạy 6 order trên Kaggle: `asc`, `desc`, `dynamic_cheap`, `dynamic_expensive`, `mod`, `revmod`; chọn best-per-puzzle.
+  - Merge output với v12 best.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v15-solver (v1, COMPLETE)
+- **Kết quả:**
+  - Kaggle kernel pure fresh (từ sample baseline): `482,374` (tốt hơn v12 fresh `496,459`)
+  - Merge với v12 best (`481,429`): **`472,595`** (giảm thêm `8,834`, **1.83%** so với v12; `268/1000` puzzle cải thiện)
+  - File: `submissions/submission_v15.csv`
+  - Submission Kaggle: đã nộp (`v15: v12+mod orders on Kaggle merged with best (total 472595)`).
+  - GitHub: push sau khi submit.
+- **Nhận xét:** order có ý nghĩa (khác asc thật sự) tiếp tục cho gain khi kết hợp merge/pure multi-order. Vẫn còn xa ~100k; cần bước thuật toán lõi (real-cost đúng, base sweep, beam ngược).
 - **Nhận xét:** xác nhận giới hạn của thuật toán hiện tại; cần đổi lõi (shared-basis/global planner).
 
 ## Hướng phát triển tiếp theo
@@ -282,6 +297,8 @@
 - `kaggle_kernels/v11/`: Kaggle kernel v11.
 - `src/v12_solve.py`: v12 solver (v4 + dynamic order).
 - `kaggle_kernels/v12/`: Kaggle kernel v12.
+- `src/v15_solve.py`: v15 solver (v12 + mod/revmod orders).
+- `kaggle_kernels/v15/`: Kaggle kernel v15.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
 - `submissions/`: file nộp (`submission_v1.csv`..`) (không commit).
 - `versions/summary.md`: file này.
