@@ -191,6 +191,20 @@
   - File: `submissions/submission_v10.csv` (không tốt hơn v9)
   - Submission Kaggle: đã nộp (`v10: kaggle rerun merged with best (no improvement, total 489951)`).
   - GitHub: push sau khi submit.
+
+### v11 - Pure v4 baseline trên Kaggle + merge (đã nộp)
+- **Ý tưởng:** quay lại baseline pure mạnh (`v4` = Horner + 1-op + 2-op, `asc/desc`, không fallback oracle) và chạy trên Kaggle để có kết quả pure đáng tin hơn; sau đó merge với best.
+- **Cách làm:**
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v11-solver (v1, COMPLETE)
+  - Solver: `v4` logic (`src/v11_solve.py`, `kaggle_kernels/v11/`), 2 order `asc/desc`, DCE, validate.
+  - Merge output với v9 best.
+- **Kết quả:**
+  - Kaggle kernel pure fresh (từ sample baseline): `516,404` (tốt hơn v2 fresh `537,696` và v9 kernel fresh `539,366`)
+  - Merge với v9 best (`489,951`): `489,951` (**0 puzzle cải thiện**)
+  - File: `submissions/submission_v11.csv`
+  - Submission Kaggle: đã nộp (`v11: pure v4-based solver on Kaggle merged with best (no improvement, total 489951)`).
+  - GitHub: push sau khi submit.
+- **Nhận xét:** pure baseline v4 tốt hơn các pure run trước, nhưng oracle-merge v9 vẫn không bị vượt. Điều này củng cố kết luận: cần thuật toán mới thật sự (shared-basis/global planner/beam ngược) chứ không chỉ merge/rerun.
 - **Nhận xét:** xác nhận giới hạn của thuật toán hiện tại; cần đổi lõi (shared-basis/global planner).
 
 ## Hướng phát triển tiếp theo
@@ -247,6 +261,10 @@
 - `src/v9_solve.py`: solver v9 (v8 + GCD-based base candidates, dùng cho Kaggle).
 - `src/run_v9.py`: runner local cho v9.
 - `kaggle_kernels/v9/`: Kaggle kernel script + metadata cho v9.
+- `kaggle_kernels/v10/`: Kaggle kernel v10.
+- `src/v11_solve.py`: v11 solver (v4 pure baseline, asc/desc).
+- `src/run_v11.py`: runner v11.
+- `kaggle_kernels/v11/`: Kaggle kernel v11.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
 - `submissions/`: file nộp (`submission_v1.csv`..`) (không commit).
 - `versions/summary.md`: file này.
