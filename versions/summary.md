@@ -325,3 +325,20 @@
   - Submission Kaggle: ?? n?p (`v16: v15+q orders on Kaggle merged with best (total 472588)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain r?t nh?; multi-order ?ang b?o h?a. C?n chuy?n sang c?i ti?n l?i th?t s?.
+
+
+### v17 - G?p nhi?u c?i ti?n (multi-order + base sweep) (?? n?p)
+- **? t??ng:** g?p nhi?u h??ng c?i ti?n trong m?t version: ?a order th?t s? + qu?t preferred base per-puzzle (theo plan b??c 2+3).
+- **C?ch l?m:**
+  - D?a tr?n l?i pure v4 (`src/v17_solve.py`, `kaggle_kernels/v17/`).
+  - 6 order: `asc, desc, dynamic_cheap, dynamic_expensive, mod, revmod`.
+  - Base sweep per-puzzle: th? ~15 preferred base (starting values, GCD targets, base suy ra t? c?n b?c k c?a max target, base nh?/ph? bi?n) v?i `asc/desc`.
+  - Merge best-per-puzzle t? m?i chi?n l??c.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v17-solver (v1, COMPLETE)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: `478,876`
+  - Merge v?i v16 best (`472,588`): **`470,488`** (gi?m th?m `2,100`, **0.44%**; `117/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v17.csv`
+  - Submission Kaggle: ?? n?p (`v17: multi-order + base sweep on Kaggle merged with best (total 470488)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** c?i thi?n c? th?t nh? g?p nhi?u chi?n l??c; v?n ch?a ph?i ??t ph? t?i ~100k. C?c b??c c?n l?i c?n l?m s?u h?n: real-cost selection ??ng (kh?ng ?? quy n?), beam search ng??c, v? planner chia s? basis to?n puzzle.
