@@ -204,7 +204,22 @@
   - File: `submissions/submission_v11.csv`
   - Submission Kaggle: đã nộp (`v11: pure v4-based solver on Kaggle merged with best (no improvement, total 489951)`).
   - GitHub: push sau khi submit.
-- **Nhận xét:** pure baseline v4 tốt hơn các pure run trước, nhưng oracle-merge v9 vẫn không bị vượt. Điều này củng cố kết luận: cần thuật toán mới thật sự (shared-basis/global planner/beam ngược) chứ không chỉ merge/rerun.
+- **Nhận xét:** pure baseline v4 tốt hơn các pure run trước, nhưng oracle-merge v9 vẫn không bị vượt.
+
+### v12 - Dynamic order (pure + merge) (đã nộp)
+- **Ý tưởng:** thử order động thật sự (không trùng asc như v5/v7) để tạo intermediate khác nhau: chọn target kế tiếp theo chi phí ước lượng thấp/cao tại trạng thái hiện tại.
+- **Cách làm:**
+  - Dựa trên v4 solver (`src/v12_solve.py`, `kaggle_kernels/v12/`).
+  - Chạy 4 order trên Kaggle: `asc`, `desc`, `dynamic_cheap`, `dynamic_expensive`; chọn best-per-puzzle.
+  - Merge output với v9 best.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v12-solver (v1, COMPLETE)
+- **Kết quả:**
+  - Kaggle kernel pure fresh (từ sample baseline): `496,459` (tốt hơn v11 fresh `516,404`)
+  - Merge với v9 best (`489,951`): **`481,429`** (giảm thêm `8,522`, **1.74%** so với v9; `295/1000` puzzle cải thiện)
+  - File: `submissions/submission_v12.csv`
+  - Submission Kaggle: đã nộp (`v12: v4+dynamic orders on Kaggle merged with best (total 481429)`).
+  - GitHub: push sau khi submit.
+- **Nhận xét:** đây là cải thiện thực sự sau chuỗi v10/v11 (do thêm order động thật sự, không phải bit_length trùng asc). Vẫn chưa phải đột phá tới ~100k, nhưng xác nhận hướng “đa chiến lược/order có ý nghĩa” có giá trị.
 - **Nhận xét:** xác nhận giới hạn của thuật toán hiện tại; cần đổi lõi (shared-basis/global planner).
 
 ## Hướng phát triển tiếp theo
@@ -265,6 +280,8 @@
 - `src/v11_solve.py`: v11 solver (v4 pure baseline, asc/desc).
 - `src/run_v11.py`: runner v11.
 - `kaggle_kernels/v11/`: Kaggle kernel v11.
+- `src/v12_solve.py`: v12 solver (v4 + dynamic order).
+- `kaggle_kernels/v12/`: Kaggle kernel v12.
 - `data/`: dữ liệu tải từ Kaggle (`puzzles.csv`, `practice_puzzles.csv`, `sample_submission.csv`) (không commit).
 - `submissions/`: file nộp (`submission_v1.csv`..`) (không commit).
 - `versions/summary.md`: file này.
