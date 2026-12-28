@@ -310,3 +310,18 @@
 - Không được để giá trị trung gian vượt `value_limit` dù kết quả cuối có nhỏ hơn.
 - Dùng CSV writer/`json.dumps` chuẩn để escape JSON trong ô CSV.
 - Khi so sánh version, báo cáo: tổng điểm, số puzzle cải thiện, worst-case bước/puzzle, và có/không lỗi.
+
+
+### v16 - Th?m order q_asc/q_desc (pure + merge) (?? n?p)
+- **? t??ng:** th?m order theo quotient bucket `t // max(starting_values)` ?? nh?m target theo t?ng chia.
+- **C?ch l?m:**
+  - D?a tr?n v15 solver (`src/v16_solve.py`, `kaggle_kernels/v16/`).
+  - Ch?y 8 order tr?n Kaggle: `asc, desc, dynamic_cheap, dynamic_expensive, mod, revmod, q_asc, q_desc`; merge v?i v15 best.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v16-solver (v1, COMPLETE)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: `482,364`
+  - Merge v?i v15 best (`472,595`): **`472,588`** (gi?m th?m `7`; `5/1000` puzzle c?i thi?n)
+  - File: `submissions/submission_v16.csv`
+  - Submission Kaggle: ?? n?p (`v16: v15+q orders on Kaggle merged with best (total 472588)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain r?t nh?; multi-order ?ang b?o h?a. C?n chuy?n sang c?i ti?n l?i th?t s?.
