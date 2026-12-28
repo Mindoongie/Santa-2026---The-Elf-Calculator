@@ -178,7 +178,20 @@
   - Puzzle v9k tốt hơn v8: `28/1000`
   - File: `submissions/submission_v9.csv`
   - Submission Kaggle: đã nộp (`v9: kaggle-run v8-solver + GCD bases merged with v8 (total 489951)`).
-- **Nhận xét:** v9 hoàn tất quy trình chạy trên Kaggle nhưng gain còn nhỏ (vì thuật toán lõi vẫn gần v8). Đây chưa phải đột phá. Muốn xuống ~100k cần v9.1+ với planner chia sẻ basis toàn puzzle/search 2 tầng thực sự.
+- **Nhận xét:** v9 hoàn tất quy trình chạy trên Kaggle nhưng gain còn nhỏ (vì thuật toán lõi vẫn gần v8).
+
+### v10 - Kaggle rerun (không cải thiện)
+- **Ý tưởng:** chạy lại trên Kaggle với cùng lõi v9 (GCD bases + multi-order) để xác nhận/kiếm thêm gain.
+- **Cách làm:**
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v10-solver (v1, COMPLETE)
+  - Merge output với v9 best.
+- **Kết quả:**
+  - Kaggle kernel output: `539,366` (giống v9 kernel)
+  - Merge với v9 best (`489,951`): `489,951` (**0 puzzle cải thiện**)
+  - File: `submissions/submission_v10.csv` (không tốt hơn v9)
+  - Submission Kaggle: đã nộp (`v10: kaggle rerun merged with best (no improvement, total 489951)`).
+  - GitHub: push sau khi submit.
+- **Nhận xét:** xác nhận giới hạn của thuật toán hiện tại; cần đổi lõi (shared-basis/global planner).
 
 ## Hướng phát triển tiếp theo
 
