@@ -90,20 +90,6 @@ class Solver:
         self.reserved = set(reserved)
 
 
-    def snapshot(self):
-        return (list(self.regs), list(self.program), set(self.remaining), set(self.soft_keep), dict(self.val_reg), self.one_reg, set(self.reserved))
-
-    def restore(self, snap):
-        regs, program, remaining, soft_keep, val_reg, one_reg, reserved = snap
-        self.regs = list(regs)
-        self.program = list(program)
-        self.remaining = set(remaining)
-        self.soft_keep = set(soft_keep)
-        self.val_reg = dict(val_reg)
-        self.one_reg = one_reg
-        self.reserved = set(reserved)
-
-
     def emit(self, op: str, i: int, j: int, d: int):
         a, b = self.regs[i], self.regs[j]
         res = apply_op(op, a, b)
@@ -475,6 +461,169 @@ class Solver:
                 return True
         return False
 
+
+    def _real_cost_plan(self, target, plan):
+        if getattr(self,'_eval_depth',0) > 0:
+            # avoid nested expensive evaluation; use heuristic
+            return 10**8
+        self._eval_depth = getattr(self,'_eval_depth',0) + 1
+        snap = self.snapshot()
+        before = len(self.program)
+        ok = False
+        try:
+            ok = self._execute_plan(target, plan)
+        except Exception:
+            ok = False
+        after = len(self.program)
+        self.restore(snap)
+        self._eval_depth -= 1
+        return (after-before) if ok else 10**9
+
+    def _execute_plan(self, target, plan):
+        # assumes target not already present
+        one = self.ensure_one()
+        kind = plan[0]
+        if kind == 'oneop':
+            r = self.try_make_one_op(target, set())
+            return r is not None
+        if kind == 'direct':
+            # try direct decomp
+            return self.try_build_direct_decomp(target, one)
+        if kind == 'horner':
+            base = plan[1]
+            dst = self.get_scratch()
+            self.build_horner_into(target, base, one, None, dst, forbid_extra=set())
+            return self.find_reg_with_value(target) is not None
+        if kind == 'quotrem':
+            _, base, q, rem = plan
+            breg = self.find_reg_with_value(base)
+            if breg is None:
+                breg = self.ensure_const_small(base)
+            qreg = self.find_reg_with_value(q)
+            if qreg is None:
+                self.build_value(q)
+                qreg = self.find_reg_with_value(q)
+            if qreg is None:
+                return False
+            breg = self.find_reg_with_value(base)
+            if breg is None:
+                breg = self.ensure_const_small(base)
+            dst = self.get_scratch(forbid={qreg, breg})
+            self.emit('*', qreg, breg, dst)
+            if rem != 0:
+                rreg = self.find_reg_with_value(rem)
+                if rreg is None:
+                    self.build_value(rem)
+                    rreg = self.find_reg_with_value(rem)
+                if rreg is None:
+                    return False
+                dst2 = self.get_scratch(forbid={dst, rreg})
+                self.emit('+', dst, rreg, dst2)
+            return self.find_reg_with_value(target) is not None
+        if kind == 'quotrem_sub':
+            _, base, q2, rem2 = plan
+            breg = self.find_reg_with_value(base)
+            if breg is None:
+                breg = self.ensure_const_small(base)
+            qreg = self.find_reg_with_value(q2)
+            if qreg is None:
+                self.build_value(q2)
+                qreg = self.find_reg_with_value(q2)
+            if qreg is None:
+                return False
+            breg = self.find_reg_with_value(base)
+            if breg is None:
+                breg = self.ensure_const_small(base)
+            dst = self.get_scratch(forbid={qreg, breg})
+            self.emit('*', qreg, breg, dst)
+            rreg = self.find_reg_with_value(rem2)
+            if rreg is None:
+                self.build_value(rem2)
+                rreg = self.find_reg_with_value(rem2)
+            if rreg is None:
+                return False
+            dst2 = self.get_scratch(forbid={dst, rreg})
+            self.emit('-', dst, rreg, dst2)
+            return self.find_reg_with_value(target) is not None
+        return False
+
+    def _candidate_plans(self, target):
+        plans = []
+        # 1-op / direct
+        plans.append(('oneop',))
+        plans.append(('direct',))
+        # base candidates
+        base_candidates = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 32, 64, 100, 128, 256, 512, 1000, 1024, 2048, 4096, 8192, 10**4, 10**5, 10**6]
+        pb = getattr(self, 'preferred_base', None)
+        if pb is not None and 2 <= pb <= self.limit:
+            base_candidates.insert(0, pb)
+        for v in self.sv:
+            if 2 <= v <= self.limit:
+                base_candidates.append(v)
+        for v, _ in list(self.val_reg.items()):
+            if isinstance(v, int) and 2 <= v <= self.limit:
+                base_candidates.append(v)
+        seen=set(); bc=[]
+        for b in base_candidates:
+            if b not in seen and 2 <= b <= self.limit:
+                seen.add(b); bc.append(b)
+
+        # heuristic scoring for beam pruning
+        scored=[]
+        for b in bc:
+            c = self.estimate_horner_cost(target, b)
+            scored.append((c, ('horner', b)))
+            q, rem = divmod(target, b)
+            if q > 0:
+                cq = self.estimate_val_cost(q, 1)
+                cr = self.estimate_val_cost(rem, 1) if rem != 0 else 0
+                cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
+                c2 = cq + cb + 1 + cr + (1 if rem != 0 else 0)
+                scored.append((c2, ('quotrem', b, q, rem)))
+            if rem != 0:
+                q2 = q + 1
+                rem2 = b - rem
+                prod2 = q2 * b
+                if q2 > 0 and rem2 > 0 and prod2 <= self.limit:
+                    cq = self.estimate_val_cost(q2, 1)
+                    cr = self.estimate_val_cost(rem2, 1)
+                    cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
+                    c2 = cq + cb + 1 + cr + 1
+                    scored.append((c2, ('quotrem_sub', b, q2, rem2)))
+
+        # reverse beam: use existing values as factors/bases (q*b close to target)
+        existing = []
+        for v in self.val_reg.keys():
+            if isinstance(v,int) and 2 <= v <= min(self.limit, 10**6):
+                existing.append(v)
+        # keep a small diverse set
+        existing = sorted(set(existing))
+        if len(existing) > 60:
+            # sample around sqrt(target) and include small/large
+            st = sorted(existing, key=lambda x:(abs(x - int(target**0.5) if target>0 else 0), x))
+            existing = st[:60]
+        for b in existing:
+            q = target // b
+            rem = target - q*b
+            if q > 0:
+                scored.append((self.estimate_val_cost(q,1) + (0 if rem==0 else self.estimate_val_cost(abs(rem),1)) + 1 + (0 if rem==0 else 1), ('quotrem', b, q, rem)))
+            q2 = q+1
+            rem2 = q2*b - target
+            if q2>0 and rem2>=0 and q2*b <= self.limit:
+                scored.append((self.estimate_val_cost(q2,1) + (0 if rem2==0 else self.estimate_val_cost(rem2,1)) + 2, ('quotrem_sub', b, q2, rem2)))
+
+        scored.sort(key=lambda x:x[0])
+        # keep unique plans, beam width
+        seenp=set()
+        for c,pl in scored:
+            key=str(pl)
+            if key in seenp: continue
+            seenp.add(key)
+            plans.append(pl)
+            if len(plans) >= 18: # 2 + 16 candidates
+                break
+        return plans
+
     def build_value(self, target: int) -> bool:
         if target <= 0 or target > self.limit:
             return False
@@ -486,136 +635,69 @@ class Solver:
 
         one = self.ensure_one()
 
-        # try 1-op
+        # fast path
         r = self.try_make_one_op(target, set())
         if r is not None:
             return True
-
-        # try a*b + c / a*b - c with existing values
         if self.try_build_direct_decomp(target, one):
             return True
 
-        # choose base: include fixed + existing values as potential bases
-        base_candidates = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 16, 32, 64, 100, 128, 256, 512, 1000, 1024, 2048, 4096, 8192, 10**4, 10**5, 10**6]
-        pb = getattr(self, 'preferred_base', None)
-        if pb is not None and 2 <= pb <= self.limit:
-            base_candidates.insert(0, pb)
-        for v in self.sv:
-            if 2 <= v <= self.limit:
-                base_candidates.append(v)
-        # add existing register values (useful as bases)
-        for v, _ in list(self.val_reg.items()):
-            if isinstance(v, int) and 2 <= v <= self.limit:
-                base_candidates.append(v)
-        # unique preserve order
-        seen = set(); bc = []
-        for b in base_candidates:
-            if b not in seen and 2 <= b <= self.limit:
-                seen.add(b); bc.append(b)
+        plans = self._candidate_plans(target)
+        # real-cost selection on top plans (snapshot/restore, no contamination)
+        best_plan = None
+        best_cost = 10**9
+        # evaluate a limited beam by real cost
+        eval_n = min(len(plans), 10)
+        for pl in plans[:eval_n]:
+            # skip trivial already tried; but keep for completeness
+            if pl[0] in ('oneop','direct'):
+                continue
+            rc = self._real_cost_plan(target, pl)
+            if rc < best_cost:
+                best_cost = rc
+                best_plan = pl
+                if rc <= 2:
+                    break
+        # fallback to heuristic first horner
+        if best_plan is None:
+            # pick heuristic best from plans
+            for pl in plans:
+                if pl[0] in ('horner','quotrem','quotrem_sub'):
+                    best_plan = pl
+                    break
+            if best_plan is None:
+                best_plan = ('horner', 2)
 
-        best_base = 2
-        best_cost = self.estimate_horner_cost(target, 2)
-        # also consider quotient form with existing base: target = q*B + r
-        best_plan = ('horner', best_base)
-        for b in bc:
-            c = self.estimate_horner_cost(target, b)
-            if c < best_cost:
-                best_cost = c
-                best_plan = ('horner', b)
-            # quotient decomposition using b as base (existing or not)
-            q, rem = divmod(target, b)
-            if q > 0:
-                # cost: build q + build b(if needed) + mul + build rem + add
-                cq = self.estimate_val_cost(q, 1)
-                cr = self.estimate_val_cost(rem, 1) if rem != 0 else 0
-                cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
-                c2 = cq + cb + 1 + cr + (1 if rem != 0 else 0)
-                if c2 < best_cost:
-                    best_cost = c2
-                    best_plan = ('quotrem', b, q, rem)
-            # ceil form: target = (q+1)*b - (b-rem)
-            if rem != 0:
-                q2 = q + 1
-                rem2 = b - rem
-                prod2 = q2 * b
-                if q2 > 0 and rem2 > 0 and prod2 <= self.limit:
-                    cq = self.estimate_val_cost(q2, 1)
-                    cr = self.estimate_val_cost(rem2, 1)
-                    cb = 0 if self.find_reg_with_value(b) is not None else max(1, b.bit_length())
-                    c2 = cq + cb + 1 + cr + 1
-                    if c2 < best_cost:
-                        best_cost = c2
-                        best_plan = ('quotrem_sub', b, q2, rem2)
-
-        # execute plan
+        # execute chosen plan
         try:
-            if best_plan[0] == 'horner':
-                base = best_plan[1]
-                dst = self.get_scratch()
-                self.build_horner_into(target, base, one, None, dst, forbid_extra=set())
-                return self.find_reg_with_value(target) is not None
-            elif best_plan[0] == 'quotrem':
-                _, base, q, rem = best_plan
-                # ensure base
-                breg = self.find_reg_with_value(base)
-                if breg is None:
-                    breg = self.ensure_const_small(base)
-                # ensure q
-                qreg = self.find_reg_with_value(q)
-                if qreg is None:
-                    self.build_value(q)
-                    qreg = self.find_reg_with_value(q)
-                if qreg is None:
-                    raise ValueError('q build failed')
-                breg = self.find_reg_with_value(base)
-                if breg is None:
-                    breg = self.ensure_const_small(base)
-                dst = self.get_scratch(forbid={qreg, breg})
-                self.emit('*', qreg, breg, dst)
-                if rem != 0:
-                    rreg = self.find_reg_with_value(rem)
-                    if rreg is None:
-                        self.build_value(rem)
-                        rreg = self.find_reg_with_value(rem)
-                    if rreg is None:
-                        raise ValueError('rem build failed')
-                    dst2 = self.get_scratch(forbid={dst, rreg})
-                    self.emit('+', dst, rreg, dst2)
-                return self.find_reg_with_value(target) is not None
-            elif best_plan[0] == 'quotrem_sub':
-                _, base, q2, rem2 = best_plan
-                breg = self.find_reg_with_value(base)
-                if breg is None:
-                    breg = self.ensure_const_small(base)
-                qreg = self.find_reg_with_value(q2)
-                if qreg is None:
-                    self.build_value(q2)
-                    qreg = self.find_reg_with_value(q2)
-                if qreg is None:
-                    raise ValueError('q2 build failed')
-                breg = self.find_reg_with_value(base)
-                if breg is None:
-                    breg = self.ensure_const_small(base)
-                dst = self.get_scratch(forbid={qreg, breg})
-                self.emit('*', qreg, breg, dst)
-                rreg = self.find_reg_with_value(rem2)
-                if rreg is None:
-                    self.build_value(rem2)
-                    rreg = self.find_reg_with_value(rem2)
-                if rreg is None:
-                    raise ValueError('rem2 build failed')
-                dst2 = self.get_scratch(forbid={dst, rreg})
-                self.emit('-', dst, rreg, dst2)
-                return self.find_reg_with_value(target) is not None
+            ok = self._execute_plan(target, best_plan)
+            if ok and self.find_reg_with_value(target) is not None:
+                return True
         except Exception:
-            # fallback: try base 2 horner
+            pass
+
+        # fallbacks: try other plans
+        for pl in plans:
+            if str(pl) == str(best_plan):
+                continue
+            if pl[0] in ('oneop','direct'):
+                continue
             try:
-                dst = self.get_scratch()
-                self.build_horner_into(target, 2, one, None, dst, forbid_extra=set())
-                return self.find_reg_with_value(target) is not None
+                if self.find_reg_with_value(target) is not None:
+                    return True
+                ok = self._execute_plan(target, pl)
+                if ok and self.find_reg_with_value(target) is not None:
+                    return True
             except Exception:
-                return False
-        return False
+                continue
+
+        # final fallback
+        try:
+            dst = self.get_scratch()
+            self.build_horner_into(target, 2, one, None, dst, forbid_extra=set())
+            return self.find_reg_with_value(target) is not None
+        except Exception:
+            return False
 
     def _target_est_cost(self, t):
         if self.find_reg_with_value(t) is not None:

@@ -342,3 +342,20 @@
   - Submission Kaggle: ?? n?p (`v17: multi-order + base sweep on Kaggle merged with best (total 470488)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** c?i thi?n c? th?t nh? g?p nhi?u chi?n l??c; v?n ch?a ph?i ??t ph? t?i ~100k. C?c b??c c?n l?i c?n l?m s?u h?n: real-cost selection ??ng (kh?ng ?? quy n?), beam search ng??c, v? planner chia s? basis to?n puzzle.
+
+
+### v18 - G?p real-cost + reverse-beam + multi-order + base sweep (?? n?p)
+- **? t??ng:** g?p c?c c?i ti?n l?i trong 1 version: real-cost selection s?ch (snapshot/restore, kh?ng ?? quy nhi?m), ?ng vi?n ph?n r? ng??c ki?u beam (q*b?r t? existing values) + horner/quotrem, ?a order, base sweep.
+- **C?ch l?m:**
+  - D?a tr?n l?i pure v4 (`src/v18_solve.py`, `kaggle_kernels/v18/`).
+  - Real-cost: ??nh gi? top plan ?ng vi?n b?ng chi ph? th?c t? tr?n snapshot; ch?n l?ng (`_eval_depth`) ?? tr?nh n?.
+  - ?ng vi?n reverse-beam: th?m plan `quotrem/quotrem_sub` t? c?c base/factor hi?n c? (g?n sqrt(target)), c?t beam b?ng heuristic r?i ch?n b?ng real-cost.
+  - 6 order: `asc, desc, dynamic_cheap, dynamic_expensive, mod, revmod`; base sweep 6 base/puzzle (`asc/desc`); gi?i h?n 25s/puzzle.
+  - Kernel v1 qu? ch?m (real-cost full) => ?? push v2 t?i ?u runtime. Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v18-solver (v2, COMPLETE)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (v2): `416,536` (c?i thi?n m?nh so v?i v17 fresh `478,876`)
+  - Merge v?i v17 best (`470,488`): **`413,515`** (gi?m th?m `56,973`, **12.11%** so v?i v17; `878/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v18.csv`
+  - Submission Kaggle: ?? n?p (`v18: real-cost+reverse-beam+multi-order+base-sweep merged with v17 (total 413515)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** ??y l? b??c nh?y l?n ??u ti?n nh? ch?n plan theo chi ph? th?c t? + ?ng vi?n ph?n r? ng??c. V?n c?n xa ~100k; c?n d? ??a: beam r?ng h?n/c? ki?m so?t th?i gian, chia s? basis/intermediate gi?a target, t?i ?u register allocation/DCE m?nh h?n.
