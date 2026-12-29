@@ -359,3 +359,21 @@
   - Submission Kaggle: ?? n?p (`v18: real-cost+reverse-beam+multi-order+base-sweep merged with v17 (total 413515)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** ??y l? b??c nh?y l?n ??u ti?n nh? ch?n plan theo chi ph? th?c t? + ?ng vi?n ph?n r? ng??c. V?n c?n xa ~100k; c?n d? ??a: beam r?ng h?n/c? ki?m so?t th?i gian, chia s? basis/intermediate gi?a target, t?i ?u register allocation/DCE m?nh h?n.
+
+
+### v19 - Shared-basis + wider beam + DCE m?nh h?n (?? n?p)
+- **? t??ng:** g?p c?c h??ng c?n l?i: shared basis/intermediate gi?a target, beam r?ng h?n c? ki?m so?t th?i gian, register allocation/DCE m?nh h?n.
+- **C?ch l?m:**
+  - D?a tr?n v18 (`src/v19_solve.py`, `kaggle_kernels/v19/`).
+  - Prebuild/protect shared bases per-puzzle; ?u ti?n plan c? th?nh ph?n ?? c? / l? target kh?c.
+  - `get_scratch` tr?nh evict gi? tr? protected/target.
+  - Real-cost beam r?ng h?n (??n 6, time-capped) + nhi?u order (8) + base sweep 8 base ? 3 order, gi?i h?n 35s/puzzle.
+  - DCE m?nh h?n (nhi?u pass + b? recompute no-op).
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v19-solver (v1, COMPLETE)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: `431,925` (**t? h?n** v18 fresh `416,536` => m?t s? heuristic m?i l?m h?i pure)
+  - Merge v?i v18 best (`413,515`): **`400,333`** (gi?m th?m `13,182`, **3.19%** so v?i v18; `406/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v19.csv`
+  - Submission Kaggle: ?? n?p (`v19: shared-basis/wider-beam/DCE merged with v18 (total 400333)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** pure b? h?i quy nh?ng ??ng g?p puzzle t?t khi merge. C?n t?ch/?o t?ng c?i ti?n tr?n pure ?? gi? ph?n c? l?i (shared-basis/prebuild c? th? g?y t?n register/step tr?n nhi?u puzzle).
