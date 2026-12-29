@@ -377,3 +377,19 @@
   - Submission Kaggle: ?? n?p (`v19: shared-basis/wider-beam/DCE merged with v18 (total 400333)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** pure b? h?i quy nh?ng ??ng g?p puzzle t?t khi merge. C?n t?ch/?o t?ng c?i ti?n tr?n pure ?? gi? ph?n c? l?i (shared-basis/prebuild c? th? g?y t?n register/step tr?n nhi?u puzzle).
+
+
+### v20 - Global DAG planner (DP to?n c?c + emission theo liveness) (?? n?p)
+- **? t??ng:** ??t ph? l?i: thay d?ng tham lam t?ng target b?ng planner DAG to?n puzzle. X?y value universe d?ng chung (target, quotient/remainder theo nhi?u base, hi?u/GCD c?p target, l?y th?a 2, s? nh?), ch?y DP ch?n ph?n r? cho m?i gi? tr? theo chi ph? = s? node kh?c nhau trong union DAG (intermediate d?ng chung t?nh 1 l?n), r?i emission m?i node m?t l?n theo th? t? marginal r? nh?t v?i register allocation theo liveness (pin operand, evict theo remaining-use).
+- **C?ch l?m:**
+  - Solver m?i (`src/v20_solve.py`, `kaggle_kernels/v20/`), kh?ng d?ng l?i greedy c? (ch? fallback sample n?u l?i/timeout).
+  - Ph?n r? ?ng vi?n: quotrem theo nhi?u base (l?y th?a 2, starting values, 10^k...), d?ng b? quotrem_sub, one-op add/mul t? pool, sub t? l?y th?a 2/starting value, direct `a*b?c` cho puzzle nh?; ch?n b?ng union-cost v?i prefilter tree-cost (top-8 + t?t nh?t m?i lo?i).
+  - Universe cap 20,000/puzzle; validate simulator + DCE; timeout 90s/puzzle; checkpoint m?i 25 puzzle.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v20-solver (v1, COMPLETE, 0 fallback)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: **`305,547`** (so v?i v19 fresh `431,925` / v19 merged best `400,333`)
+  - Merge v?i v19 best (`400,333`): **`299,724`** (gi?m th?m `100,609`, **25.13%** so v?i v19; `745/1000` puzzle c?i thi?n, `255` puzzle v19 v?n t?t h?n) ? **best m?i**.
+  - File: `submissions/submission_v20.csv`
+  - Submission Kaggle: ?? n?p (`v20: global DAG planner on Kaggle merged with v19 (total 299724)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** b??c nh?y l?n nh?t t? tr??c ??n nay nh? t?i ?u chia s? intermediate to?n c?c thay v? tham lam. C?n xa ~100k; d? ??a ti?p: DP pass 2 c? discount theo union ?? ch?n, m? r?ng universe/pool ph?n r?, t?i ?u emission/DCE cho 255 puzzle v19 c?n th?ng.
