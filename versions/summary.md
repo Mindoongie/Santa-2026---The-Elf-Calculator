@@ -393,3 +393,18 @@
   - Submission Kaggle: ?? n?p (`v20: global DAG planner on Kaggle merged with v19 (total 299724)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** b??c nh?y l?n nh?t t? tr??c ??n nay nh? t?i ?u chia s? intermediate to?n c?c thay v? tham lam. C?n xa ~100k; d? ??a ti?p: DP pass 2 c? discount theo union ?? ch?n, m? r?ng universe/pool ph?n r?, t?i ?u emission/DCE cho 255 puzzle v19 c?n th?ng.
+
+
+### v21 - Local search tr?n DAG (t?i ?u union to?n c?c) (?? n?p)
+- **? t??ng:** DP c?a v20 ch?n ph?n r? t?i ?u c?c b? t?ng gi? tr?; v21 t?i ?u tr?c ti?p m?c ti?u to?n c?c (k?ch th??c union DAG) b?ng local search tr?n choice-map: l?u th?m alternatives cho m?i gi? tr?, th? thay ph?n r? t?ng node trong union, gi? thay ??i l?m union nh? ?i.
+- **C?ch l?m:**
+  - D?a tr?n v20 (`src/v21_solve.py`, `kaggle_kernels/v21/`): th?m pool hi?u c?p target cho add (`T2=T1+d`), base = t?ch c?p starting values, v? sub-relaxation t?ng qu?t `v=a-b` theo th? t? gi?m d?n.
+  - Local search: t?i ?a 5 sweeps qua c?c node trong union, alternatives g?m top ?ng vi?n DP (t?i 24) + ?ng vi?n tr?; m?i trial t?nh l?i union (c? ki?m tra chu tr?nh/choice thi?u); deadline 150s/puzzle cho LS, timeout t?ng 240s/puzzle.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v21-solver (v1, COMPLETE, 0 fallback, ~3.3h)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: **`253,362`** (so v?i v20 fresh `305,547`, gi?m `52,185` / **17.08%**)
+  - Merge v?i v20 best (`299,724`): **`252,713`** (gi?m th?m `47,011`, **15.69%** so v?i v20 merged; `865/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v21.csv`
+  - Submission Kaggle: ?? n?p (`v21: DAG planner + local search on Kaggle merged with v20 (total 252713)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** local search l? ??n b?y l?n th? hai sau DAG planner. D? ??a ti?p: LS s?u h?n (nhi?u alternatives/sweeps h?n trong ng?n s?ch th?i gian, pair-moves), m? r?ng universe/pool cho LS, v? DP l?i v?i choices ?? t?i ?u l?m ?i?m kh?i ??u.
