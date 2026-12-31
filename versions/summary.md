@@ -441,3 +441,17 @@
   - Submission Kaggle: ?? n?p (`v23: factorization + extended bases + cap30k on Kaggle merged with v22 (total 243411)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** factorization cho gain th?t nh?ng v?a ph?i; c?c h??ng ?? th? v? lo?i b? trong chu k? v24-v30 (local staged): l?c ??c l??ng subtree cho LS, generated alternatives di?n r?ng, ILS perturb, phase-2 m? r?ng tr?n lan, inverse T?a di?n r?ng ? ??u kh?ng th?ng ???c variance c?a LS tr?n m?u nh?. C?c kernel v24-v27 v? v30 ?ang ch?y song song; v28/v29 ?ang staged ch? slot Kaggle (gi?i h?n 5 phi?n CPU).
+
+### v24 - Best-of-up-to-8 multi-start LS (d? n?p)
+- **? t??ng:** t?ng s? l?n kh?i ??ng l?i local search t? 4 (1 natural + 3 shuffle) l?n t?i ?a 8 ?? gi?m variance th? t? duy?t/alternatives.
+- **C?ch l?m:**
+  - D?a tr?n v23 (`src/v24_solve.py`, `kaggle_kernels/v24/`).
+  - LS: 1 l??t natural + t?i ?a 7 l??t shuffle (x?c ??nh theo puzzle), gi? union nh? nh?t; c?ng c? ph?n r?/factorization nh? v23.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v24-solver (v1, COMPLETE nh?ng ch?m time limit Kaggle ~9.5h, 162 fallback cu?i do timeout).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`432,227`** (bad 0, nh?ng **162/1000** puzzle fallback do h?t th?i gian cu?i run; so v?i v23 pure `245,422` l? t? h?n v? timeout/fallback tail).
+  - Merge v?i v23 best (`243,411`): **`242,007`** (gi?m `1,404`, **0.58%** so v?i v23 merged; `269/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v24_merged.csv`
+  - Submission Kaggle: ?? n?p (`v24: best-of-8 multi-start LS on Kaggle merged with v23 (pure 432227 bad0 fallback162, merged 242007, +269 puzzles)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** th?m restart LS kh?ng ?? b? cho chi ph? th?i gian (b? timeout/cu?i run); gain ??n t? ph?n puzzle ch?y xong tr??c khi timeout. C?n t?ng t?c ??nh gi? trial (delta/incremental union) ho?c gi?m budget m?i puzzle thay v? ch? t?ng restart.
