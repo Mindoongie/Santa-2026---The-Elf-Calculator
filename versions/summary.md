@@ -425,3 +425,19 @@
   - Submission Kaggle: ?? n?p (`v22: multi-start local search on Kaggle merged with v21 (total 250163)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** multi-start cho gain nh? nh?ng ?n ??nh khi merge; LS hi?n t?i ?? ti?m c?n b?o h?a v?i full-union evaluation. ??t ph? ti?p theo c?n t?ng t?c ??nh gi? trial (incremental/delta union) ho?c m? r?ng kh?ng gian ph?n r?, thay v? ch? th?m restart.
+
+
+### v23 - Factorization + extended bases + cap30k (?? n?p)
+- **? t??ng:** m? r?ng kh?ng gian ph?n r? b?ng th?a s? th?t c?a target: ph?n t?ch th?a s? (Miller-Rabin + Pollard) ?? ??a divisors/cofactors v?o universe v? th?m ?ng vi?n nh?n theo c?p th?a s?; ??ng th?i th?m quotrem parts c?a target theo m?i l?y th?a 2 t?i 2^40, l?y th?a 10 v? s? nguy?n t? ?97.
+- **C?ch l?m:**
+  - D?a tr?n v22 (`src/v23_solve.py`, `kaggle_kernels/v23/`).
+  - Universe cap 20,000 ? 30,000; bases_global th?m s? nguy?n t? ?97 v? t?ch c?p starting values (t? v21).
+  - Local search gi? c? ch? multi-start c?a v22 (1 l??t t? nhi?n + 3 l??t shuffle), deadline 200s/puzzle, alarm 360s, global time-guard, checkpoint m?i 25 puzzle.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v23-solver (v1, COMPLETE, 0 fallback, ~8.34h)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: **`245,422`** (so v?i v22 fresh `252,071`, gi?m `6,649` / **2.64%**)
+  - Merge v?i v22 best (`250,163`): **`243,411`** (gi?m th?m `6,752`, **2.70%** so v?i v22 merged; `654/1000` puzzle t? kernel v23 t?t h?n) ? **best m?i**.
+  - File: `submissions/submission_v23.csv`
+  - Submission Kaggle: ?? n?p (`v23: factorization + extended bases + cap30k on Kaggle merged with v22 (total 243411)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** factorization cho gain th?t nh?ng v?a ph?i; c?c h??ng ?? th? v? lo?i b? trong chu k? v24-v30 (local staged): l?c ??c l??ng subtree cho LS, generated alternatives di?n r?ng, ILS perturb, phase-2 m? r?ng tr?n lan, inverse T?a di?n r?ng ? ??u kh?ng th?ng ???c variance c?a LS tr?n m?u nh?. C?c kernel v24-v27 v? v30 ?ang ch?y song song; v28/v29 ?ang staged ch? slot Kaggle (gi?i h?n 5 phi?n CPU).
