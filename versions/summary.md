@@ -469,3 +469,17 @@
   - Submission Kaggle: ?? n?p (`v25: shifted-target balanced factorization on Kaggle merged with v24 (pure 473475 bad0 fallback195, merged 240893, +207 vs v24)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** ? t??ng factorization d?ch target c? gain nh? tr?n ph?n puzzle ch?y xong, nh?ng c?ng t?ng chi ph? v? b? timeout. H??ng ?u ti?n v?n l? gi?m th?i gian/puzzle (delta-union/incremental eval) ?? t?n d?ng h?t 1000 puzzle trong budget Kaggle.
+
+### v26 - Quotient factorization + factor-seeded phase2 (d? n?p)
+- **? t??ng:** b? sung ph?n t?ch d?ng `target = q*b + r` theo c?p (b,r) c?n b?ng ?? m? c?c ph?p nh?n/quotient t?t h?n; ??ng th?i seed phase-2 closure b?ng th?a s? target.
+- **C?ch l?m:**
+  - D?a tr?n v25 (`src/v26_solve.py`, `kaggle_kernels/v26/`).
+  - Th?m ?ng vi?n quotient-factorization (balanced pairs) v? factor-seeded phase2 closure; gi? khung DAG+multi-start LS.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v26-solver (v1, COMPLETE nh?ng ch?m timeout Kaggle ~9.5h, 79 fallback cu?i).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`338,873`** (bad 0, **79/1000** fallback do timeout tail; pure v?n x?u v? tail fallback/kh?ng ch?y h?t).
+  - Merge v?i v25 best (`240,893`): **`239,833`** (gi?m `1,060`, **0.44%** so v?i v25 merged; `223/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v26_merged.csv`
+  - Submission Kaggle: ?? n?p (`v26: quotient factorization + factor-seeded phase2 on Kaggle merged with v25 (pure 338873 bad0 fallback79, merged 239833, +223 vs v25)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain nh? nh?ng d??ng; timeout tail v?n l? v?n ?? ch?nh (c?n gi?m th?i gian/puzzle ?? kh?ng m?t ph?n cu?i).
