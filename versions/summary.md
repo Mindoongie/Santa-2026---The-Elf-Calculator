@@ -408,3 +408,20 @@
   - Submission Kaggle: ?? n?p (`v21: DAG planner + local search on Kaggle merged with v20 (total 252713)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** local search l? ??n b?y l?n th? hai sau DAG planner. D? ??a ti?p: LS s?u h?n (nhi?u alternatives/sweeps h?n trong ng?n s?ch th?i gian, pair-moves), m? r?ng universe/pool cho LS, v? DP l?i v?i choices ?? t?i ?u l?m ?i?m kh?i ??u.
+
+
+### v22 - Multi-start local search (?? n?p)
+- **? t??ng:** k?t qu? local search c?a v21 nh?y v?i th? t? duy?t node/alternatives; ch?y nhi?u l??t descent v?i th? t? kh?c nhau v? gi? union nh? nh?t ?? gi?m variance, thay v? ph? thu?c m?t th? t? duy nh?t.
+- **C?ch l?m:**
+  - D?a tr?n v21 (`src/v22_solve.py`, `kaggle_kernels/v22/`).
+  - M?i puzzle: descent t? nhi?n (t?i ?a 8 sweeps) + t?i ?a 3 l?n kh?i ??ng l?i t? choices g?c v?i th? t? node/alternatives ???c shuffle b?ng RNG x?c ??nh theo puzzle; gi? snapshot t?t nh?t.
+  - Alternatives v?n g?m ?ng vi?n DP ?? l?u (t?i ?a 24) v? ?ng vi?n tr? t?ng qu?t; m?i trial t?nh l?i union v?i ki?m tra chu tr?nh/choice thi?u.
+  - Deadline LS 170s/puzzle, timeout t?ng 300s/puzzle, global time-guard ? 8h v? 9.5h, checkpoint m?i 25 puzzle (guard th?c t? kh?ng k?ch ho?t).
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v22-solver (v1, COMPLETE, 0 fallback, ~7.82h)
+- **K?t qu?:**
+  - Kaggle kernel pure fresh: **`252,071`** (so v?i v21 fresh `253,362`, gi?m `1,291` / **0.51%**)
+  - Merge v?i v21 best (`252,713`): **`250,163`** (gi?m th?m `2,550`, **1.01%** so v?i v21 merged; `425/1000` puzzle t? kernel v22 t?t h?n) ? **best m?i**.
+  - File: `submissions/submission_v22.csv`
+  - Submission Kaggle: ?? n?p (`v22: multi-start local search on Kaggle merged with v21 (total 250163)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** multi-start cho gain nh? nh?ng ?n ??nh khi merge; LS hi?n t?i ?? ti?m c?n b?o h?a v?i full-union evaluation. ??t ph? ti?p theo c?n t?ng t?c ??nh gi? trial (incremental/delta union) ho?c m? r?ng kh?ng gian ph?n r?, thay v? ch? th?m restart.
