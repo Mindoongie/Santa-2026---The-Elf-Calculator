@@ -483,3 +483,17 @@
   - Submission Kaggle: ?? n?p (`v26: quotient factorization + factor-seeded phase2 on Kaggle merged with v25 (pure 338873 bad0 fallback79, merged 239833, +223 vs v25)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain nh? nh?ng d??ng; timeout tail v?n l? v?n ?? ch?nh (c?n gi?m th?i gian/puzzle ?? kh?ng m?t ph?n cu?i).
+
+### v27 - Remainder factorization pairs + alt storage (d? n?p)
+- **? t??ng:** b? sung ?ng vi?n ph?n t?ch theo remainder-pairs v? t?ng ng?n s?ch/alt storage ?? m? r?ng kh?ng gian t?m ki?m.
+- **C?ch l?m:**
+  - D?a tr?n v26 (`src/v27_solve.py`, `kaggle_kernels/v27/`).
+  - Th?m remainder factorization pairs + t?ng alt storage (36) trong khung DAG+multi-start LS.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v27-solver (v1, COMPLETE nh?ng timeout Kaggle ~9.5h, 268 fallback cu?i).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`570,701`** (bad 0, **268/1000** fallback do timeout tail).
+  - Merge v?i v26 best (`239,833`): **`239,297`** (gi?m `536`, **0.22%** so v?i v26 merged; `143/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v27_merged.csv`
+  - Submission Kaggle: ?? n?p (`v27: remainder factorization pairs + alt storage 36 on Kaggle merged with v26 (pure 570701 bad0 fallback268, merged 239297, +143 vs v26)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain nh? v? timeout tail n?ng h?n (solver ch?m h?n). C?n ??u ti?n gi?m runtime/puzzle.
