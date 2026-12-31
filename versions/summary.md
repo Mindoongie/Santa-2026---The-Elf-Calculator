@@ -455,3 +455,17 @@
   - Submission Kaggle: ?? n?p (`v24: best-of-8 multi-start LS on Kaggle merged with v23 (pure 432227 bad0 fallback162, merged 242007, +269 puzzles)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** th?m restart LS kh?ng ?? b? cho chi ph? th?i gian (b? timeout/cu?i run); gain ??n t? ph?n puzzle ch?y xong tr??c khi timeout. C?n t?ng t?c ??nh gi? trial (delta/incremental union) ho?c gi?m budget m?i puzzle thay v? ch? t?ng restart.
+
+### v25 - Shifted-target balanced factorization (d? n?p)
+- **? t??ng:** b? sung ?ng vi?n ph?n r? c?n b?ng cho `T ? delta` (delta nh? t? base/starting values/targets) ?? m? ??m `T = (q-delta)*b + r`/c?c d?ng t??ng ???ng c? th?a s? g?n c?n b?ng h?n.
+- **C?ch l?m:**
+  - D?a tr?n v24 (`src/v25_solve.py`, `kaggle_kernels/v25/`).
+  - Th?m shifted-target balanced factorization candidates (gi?i h?n delta/base c? ki?m so?t), gi? ph?n c?n l?i nh? v24 (multi-start LS best-of-8, factorization c? b?n).
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v25-solver (v1, COMPLETE nh?ng ch?m time limit Kaggle ~9.5h, 195 fallback cu?i do timeout).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`473,475`** (bad 0, nh?ng **195/1000** puzzle fallback do h?t th?i gian cu?i run; pure t? h?n v23 do timeout tail).
+  - Merge v?i v24 best (`242,007`): **`240,893`** (gi?m `1,114`, **0.46%** so v?i v24 merged; `207/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v25_merged_on_v24.csv`
+  - Submission Kaggle: ?? n?p (`v25: shifted-target balanced factorization on Kaggle merged with v24 (pure 473475 bad0 fallback195, merged 240893, +207 vs v24)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** ? t??ng factorization d?ch target c? gain nh? tr?n ph?n puzzle ch?y xong, nh?ng c?ng t?ng chi ph? v? b? timeout. H??ng ?u ti?n v?n l? gi?m th?i gian/puzzle (delta-union/incremental eval) ?? t?n d?ng h?t 1000 puzzle trong budget Kaggle.
