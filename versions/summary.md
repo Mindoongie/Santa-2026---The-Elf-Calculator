@@ -497,3 +497,17 @@
   - Submission Kaggle: ?? n?p (`v27: remainder factorization pairs + alt storage 36 on Kaggle merged with v26 (pure 570701 bad0 fallback268, merged 239297, +143 vs v26)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain nh? v? timeout tail n?ng h?n (solver ch?m h?n). C?n ??u ti?n gi?m runtime/puzzle.
+
+### v28 - Wider quotient/remainder + adjacent-diff factorization (d? n?p)
+- **? t??ng:** m? r?ng base factorization (quotient/remainder r?ng h?n) + adjacent-diff factorization + seed/optimize tinh g?n.
+- **C?ch l?m:**
+  - D?a tr?n v27 (`src/v28_solve.py`, `kaggle_kernels/v28/`).
+  - Th?m wider quotient/remainder factorization bases + adjacent-diff factorization + thay ??i seed LS + redundant-removal optimize.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v28-solver (v1, COMPLETE nh?ng timeout Kaggle ~9.5h, 353 fallback cu?i).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`680,522`** (bad 0, **353/1000** fallback do timeout tail).
+  - Merge v?i v27 best (`239,297`): **`238,903`** (gi?m `394`, **0.16%**; `94/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v28_merged.csv`
+  - Submission Kaggle: ?? n?p (`v28: wider quotient/remainder+adjacent-diff factorization on Kaggle merged with v27 (pure 680522 bad0 fallback353, merged 238903, +94 vs v27)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain r?t nh?; timeout tail r?t l?n. Bi?n th? n?ng h?n l?m gi?m s? puzzle ch?y xong.
