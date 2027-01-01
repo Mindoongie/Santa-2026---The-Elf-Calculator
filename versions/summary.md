@@ -511,3 +511,17 @@
   - Submission Kaggle: ?? n?p (`v28: wider quotient/remainder+adjacent-diff factorization on Kaggle merged with v27 (pure 680522 bad0 fallback353, merged 238903, +94 vs v27)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain r?t nh?; timeout tail r?t l?n. Bi?n th? n?ng h?n l?m gi?m s? puzzle ch?y xong.
+
+### v29 - Adjacent-sum factorization + phase1 75% + LS restarts 10 (d? n?p)
+- **? t??ng:** b? sung adjacent-sum factorization v? t?ng budget LS (phase1 75%, restarts 10).
+- **C?ch l?m:**
+  - D?a tr?n v28 (`src/v29_solve.py`, `kaggle_kernels/v29/`).
+  - Th?m adjacent-sum factorization; t?ng phase1 l?n 75% budget v? 10 restarts LS.
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v29-solver (v1, COMPLETE nh?ng timeout Kaggle ~9.5h, 395 fallback cu?i).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`732,869`** (bad 0, **395/1000** fallback do timeout tail).
+  - Merge v?i v28 best (`238,903`): **`238,722`** (gi?m `181`, **0.08%**; `44/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v29_merged.csv`
+  - Submission Kaggle: ?? n?p (`v29: adjacent-sum factorization + phase1 75% + LS restarts 10 on Kaggle merged with v28 (pure 732869 bad0 fallback395, merged 238722, +44 vs v28)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain r?t nh?, timeout t?ng. T?ng restart/budget LS khi runtime ?? ch?m l? ph?n t?c.
