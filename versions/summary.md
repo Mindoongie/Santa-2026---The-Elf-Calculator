@@ -593,3 +593,8 @@
 - **Ý tưởng:** mở rộng tập base cho quotrem (thêm divisor/factor phát hiện từ target/shifted/quotient pairs, có chặn kích thước) để DP có thêm cách phân tích `q*B+r`; kết hợp divisor-product candidates + DAG augmentation.
 - **Cách làm:** `src/v37_solve.py`, `kaggle_kernels/v37/`; base v34 + expanded `bases_global` (capped) + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v37-solver` đã push; đang chờ output.
+
+### v38 - v37 + decimal-anchor subtraction candidates (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** bổ sung phân tích kiểu trừ từ anchor thập phân (`10^k`, `2*10^k`, `5*10^k`) cho `v = B-rem`, hữu ích khi target gần mốc thập phân.
+- **Cách làm:** `src/v38_solve.py`, `kaggle_kernels/v38/`; base v37 + `dec_pow_list` subtraction candidates trong DP; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v38-solver` đã push; đang chờ output.
