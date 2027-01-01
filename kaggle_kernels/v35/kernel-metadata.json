@@ -1,0 +1,17 @@
+{
+  "id": "lhngphngchi/santa-2026-v35-solver",
+  "title": "santa-2026-v35-solver",
+  "code_file": "v35_solver.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_tpu": false,
+  "enable_internet": false,
+  "dataset_sources": [],
+  "competition_sources": [
+    "santa-2026"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}

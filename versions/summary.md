@@ -539,3 +539,35 @@
   - Submission Kaggle: ?? n?p (`v30: LS sweeps 12 + alt48 + eval top10 on Kaggle merged with v29 (pure 829787 bad0 fallback478, merged 238547, +54 vs v29)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain r?t nh?, timeout nghi?m tr?ng nh?t (478 fallback). X?c nh?n r?: c?c bi?n th? "n?ng h?n" ?ang gi?m t?ng ?i?m v? kh?ng k?p ch?y h?t 1000 puzzle.
+- **Ghi chú thêm (v30 fix format):** file merge gốc `submission_v30_merged.csv` bị Kaggle `SubmissionStatus.ERROR` do CSV dùng Python repr (single-quote). Đã convert bằng `ast.literal_eval` + `json.dumps(..., separators=(',',':'))` thành `submissions/submission_v30_merged_valid.csv` / `submission_v30_merged_fixed.csv`, resubmit và Kaggle `COMPLETE` public score **238,547**.
+
+### v31 - Fast inline DP + strict wall-clock budget (đang/chờ kết quả Kaggle)
+- **Ý tưởng:** giữ nguyên không gian ứng viên v30 nhưng thay DP bằng vòng inline nhanh hơn; siết budget wall-clock cứng để tránh timeout 9.5h.
+- **Cách làm:** `src/v31_solve.py`, `kaggle_kernels/v31/`; fast inline DP; sửa bug cost trùng operand ở `quotrem/quotrem_sub`; cap alt 32; deadline check mỗi 16 trial; budget `TOTAL_BUDGET=22000s`, `EMERGENCY_SKIP=29500s`, `MAX_SHARE=28s`, alarm 45-120s.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v31-solver` đã push; đang chờ output.
+
+### v32 - v31 + universe cap 60k (đang/chờ kết quả Kaggle)
+- **Ý tưởng:** tăng `universe_cap` 30k→60k (thử nghiệm local cho DP union tốt hơn ở một số puzzle) nhưng giữ budget wall-clock an toàn.
+- **Cách làm:** `src/v32_solve.py`, `kaggle_kernels/v32/`; cap 60k; budget `TOTAL_BUDGET=23000s`, `EMERGENCY_SKIP=30000s`, `MAX_SHARE=30s`, alarm 60-150s.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v32-solver` đang chờ output.
+
+### v33 - v32 + incremental bitmask local search (đang/chờ kết quả Kaggle)
+- **Ý tưởng:** tăng tốc local search bằng đánh giá union DAG incremental (bitmask/cache), để dùng budget thời gian hiệu quả hơn.
+- **Cách làm:** `src/v33_solve.py`, `kaggle_kernels/v33/`; LS bitmask incremental (không đổi DP); budget `TOTAL_BUDGET=26000s`, `EMERGENCY_SKIP=31000s`, `MAX_SHARE=32s`.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v33-solver` đang chờ output.
+
+### v34 - v33 + faster DP loops + alt64 (đã nộp)
+- **Ý tưởng:** giảm overhead DP (active bases / pow2 index), giữ LS incremental, tăng alt lên 64.
+- **Cách làm:** `src/v34_solve.py`, `kaggle_kernels/v34/`; DP loop nhanh hơn; alt 64; budget `TOTAL_BUDGET=26000s`, `EMERGENCY_SKIP=31000s`, `MAX_SHARE=32s`.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`239,620`** (`TOTAL_OLD 1490376 TOTAL_NEW 239620 SAVED 1250756 FALLBACKS 0`, elapsed ~17000s / 4.72h) — không timeout, 0 fallback.
+  - Merge với v30 best (`238,547`): **`235,697`** (giảm `2,850`, **1.19%**; `365/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v34_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **235,697** (`v34: v33+fast DP loops+alt64 LS, pure 239620 fallback0 4.72h, merged with v30-best(238547) => 235697 (-2850, +365 puzzles)`).
+  - GitHub: push kèm code/kernel/summary.
+- **Nhận xét:** khắc phục timeout là đòn bẩy lớn nhất (pure 239,620 với 0 fallback, tốt hơn cả pure v23 245,422). Gain thực đến từ chạy hết 1000 puzzle trong budget + cap 60k + LS incremental.
+
+### v35 - v34 + DAG recombination alt augmentation (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** sau DP, bổ sung alternative tái tổ hợp từ các giá trị đã có trong DAG union (add/sub/mul/quotrem) để LS có đường thoát local optimum tốt hơn.
+- **Cách làm:** `src/v35_solve.py`, `kaggle_kernels/v35/`; thêm `_augment_alt_from_dag()` trước local search; tăng max restarts/no-improve (`40/12`); budget `26000/31000`.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v35-solver` đã push sau khi có slot CPU; đang chờ output.
