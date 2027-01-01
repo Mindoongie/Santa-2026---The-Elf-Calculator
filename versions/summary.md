@@ -541,10 +541,16 @@
 - **Nh?n x?t:** gain r?t nh?, timeout nghi?m tr?ng nh?t (478 fallback). X?c nh?n r?: c?c bi?n th? "n?ng h?n" ?ang gi?m t?ng ?i?m v? kh?ng k?p ch?y h?t 1000 puzzle.
 - **Ghi chú thêm (v30 fix format):** file merge gốc `submission_v30_merged.csv` bị Kaggle `SubmissionStatus.ERROR` do CSV dùng Python repr (single-quote). Đã convert bằng `ast.literal_eval` + `json.dumps(..., separators=(',',':'))` thành `submissions/submission_v30_merged_valid.csv` / `submission_v30_merged_fixed.csv`, resubmit và Kaggle `COMPLETE` public score **238,547**.
 
-### v31 - Fast inline DP + strict wall-clock budget (đang/chờ kết quả Kaggle)
+### v31 - Fast inline DP + strict wall-clock budget (đã nộp)
 - **Ý tưởng:** giữ nguyên không gian ứng viên v30 nhưng thay DP bằng vòng inline nhanh hơn; siết budget wall-clock cứng để tránh timeout 9.5h.
 - **Cách làm:** `src/v31_solve.py`, `kaggle_kernels/v31/`; fast inline DP; sửa bug cost trùng operand ở `quotrem/quotrem_sub`; cap alt 32; deadline check mỗi 16 trial; budget `TOTAL_BUDGET=22000s`, `EMERGENCY_SKIP=29500s`, `MAX_SHARE=28s`, alarm 45-120s.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v31-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`244,990`** (`TOTAL_OLD 1490376 TOTAL_NEW 244990 SAVED 1245386 FALLBACKS 0`, elapsed ~21281s / 5.91h) — 0 fallback.
+  - Merge với v33 best (`234,658`): **`234,497`** (giảm `161`, **0.07%**; `43/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v31_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **234,497** (`v31: fast inline DP + strict wall-clock budget, pure 244990 fallback0 5.91h, merged with v33-best(234658) => 234497 (-161, +43 puzzles)`).
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** phiên bản an toàn/nhanh (cap 30k) cho pure yếu hơn v33/v34 nhưng vẫn không timeout và đóng góp thêm một ít puzzle khi merge.
 
 ### v32 - v31 + universe cap 60k (đang/chờ kết quả Kaggle)
 - **Ý tưởng:** tăng `universe_cap` 30k→60k (thử nghiệm local cho DP union tốt hơn ở một số puzzle) nhưng giữ budget wall-clock an toàn.
