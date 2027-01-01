@@ -582,3 +582,8 @@
 - **Ý tưởng:** bổ sung ứng viên nhân từ tích các cặp divisor của target (khi tích nằm trong universe/divisor-set) và thêm DAG recombination augmentation (rẻ) để LS có thêm lựa chọn; giữ budget an toàn.
 - **Cách làm:** `src/v36_solve.py`, `kaggle_kernels/v36/`; base v34 + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v36-solver` đã push; đang chờ output.
+
+### v37 - v34 + expanded quotrem bases + divisor-product + DAG augmentation (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** mở rộng tập base cho quotrem (thêm divisor/factor phát hiện từ target/shifted/quotient pairs, có chặn kích thước) để DP có thêm cách phân tích `q*B+r`; kết hợp divisor-product candidates + DAG augmentation.
+- **Cách làm:** `src/v37_solve.py`, `kaggle_kernels/v37/`; base v34 + expanded `bases_global` (capped) + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v37-solver` đã push; đang chờ output.
