@@ -551,10 +551,16 @@
 - **Cách làm:** `src/v32_solve.py`, `kaggle_kernels/v32/`; cap 60k; budget `TOTAL_BUDGET=23000s`, `EMERGENCY_SKIP=30000s`, `MAX_SHARE=30s`, alarm 60-150s.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v32-solver` đang chờ output.
 
-### v33 - v32 + incremental bitmask local search (đang/chờ kết quả Kaggle)
+### v33 - v32 + incremental bitmask local search (đã nộp)
 - **Ý tưởng:** tăng tốc local search bằng đánh giá union DAG incremental (bitmask/cache), để dùng budget thời gian hiệu quả hơn.
 - **Cách làm:** `src/v33_solve.py`, `kaggle_kernels/v33/`; LS bitmask incremental (không đổi DP); budget `TOTAL_BUDGET=26000s`, `EMERGENCY_SKIP=31000s`, `MAX_SHARE=32s`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v33-solver` đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`240,304`** (`TOTAL_OLD 1490376 TOTAL_NEW 240304 SAVED 1250072 FALLBACKS 0`, elapsed ~18330s / 5.09h) — 0 fallback.
+  - Merge với v34 best (`235,697`): **`234,658`** (giảm `1,039`, **0.44%**; `196/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v33_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **234,658** (`v33: v32+incremental bitmask LS, pure 240304 fallback0 5.09h, merged with v34-best(235697) => 234658 (-1039, +196 puzzles)`).
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** pure v33 hơi kém v34 (240,304 vs 239,620) nhưng vẫn clean/không timeout; merge với v34 mang thêm gain (234,658).
 
 ### v34 - v33 + faster DP loops + alt64 (đã nộp)
 - **Ý tưởng:** giảm overhead DP (active bases / pow2 index), giữ LS incremental, tăng alt lên 64.
