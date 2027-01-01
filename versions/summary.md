@@ -616,7 +616,7 @@
 - **Cách làm:** `src/v39_solve.py`, `kaggle_kernels/v39/`; base v38 + target-to-target quotrem decomposition + thêm target vào `bases_global` (capped); budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v39-solver` đã push; đang chờ output.
 
-### v40 - v39 + wider direct a*b+c candidates (đã chuẩn bị, chờ slot Kaggle)
+### v40 - v39 + wider direct a*b+c candidates (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** mở rộng ứng viên trực tiếp `v = a*b +/- c` (không chỉ puzzle nhỏ) cho target/giá trị phù hợp để bắt các biểu thức 2-3 lệnh mà DP quotrem bỏ lỡ.
 - **Cách làm:** `src/v40_solve.py`, `kaggle_kernels/v40/`; base v39 + direct candidates rộng hơn (có chặn theo target/kích thước); budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì đang hết slot CPU Kaggle (v35/v36/v37/v38/v39 đang chạy).
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v40-solver` đã push; đang chờ output.
