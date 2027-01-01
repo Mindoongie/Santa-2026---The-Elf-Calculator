@@ -552,10 +552,16 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** phiên bản an toàn/nhanh (cap 30k) cho pure yếu hơn v33/v34 nhưng vẫn không timeout và đóng góp thêm một ít puzzle khi merge.
 
-### v32 - v31 + universe cap 60k (đang/chờ kết quả Kaggle)
+### v32 - v31 + universe cap 60k (đã nộp)
 - **Ý tưởng:** tăng `universe_cap` 30k→60k (thử nghiệm local cho DP union tốt hơn ở một số puzzle) nhưng giữ budget wall-clock an toàn.
 - **Cách làm:** `src/v32_solve.py`, `kaggle_kernels/v32/`; cap 60k; budget `TOTAL_BUDGET=23000s`, `EMERGENCY_SKIP=30000s`, `MAX_SHARE=30s`, alarm 60-150s.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v32-solver` đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`242,312`** (`TOTAL_OLD 1490376 TOTAL_NEW 242312 SAVED 1248064 FALLBACKS 0`, elapsed ~22386s / 6.22h) — 0 fallback.
+  - Merge với v31 best (`234,497`): **`234,246`** (giảm `251`, **0.11%**; `63/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v32_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **234,246** (`v32: v31+60k universe cap, pure 242312 fallback0 6.22h, merged with v31-best(234497) => 234246 (-251, +63 puzzles)`).
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** cap 60k cải thiện merge dù pure không tốt bằng v33/v34; chạy hết 1000 puzzle an toàn.
 
 ### v33 - v32 + incremental bitmask local search (đã nộp)
 - **Ý tưởng:** tăng tốc local search bằng đánh giá union DAG incremental (bitmask/cache), để dùng budget thời gian hiệu quả hơn.
@@ -599,7 +605,7 @@
 - **Cách làm:** `src/v38_solve.py`, `kaggle_kernels/v38/`; base v37 + `dec_pow_list` subtraction candidates trong DP; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v38-solver` đã push; đang chờ output.
 
-### v39 - v38 + target-as-base quotrem decomposition (đã chuẩn bị, chờ slot Kaggle)
+### v39 - v38 + target-as-base quotrem decomposition (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** dùng chính các target làm base quotrem (`t = q*b + r`, b cũng là target) để chia sẻ cấu trúc giữa các target lớn; thêm q/r vào universe.
 - **Cách làm:** `src/v39_solve.py`, `kaggle_kernels/v39/`; base v38 + target-to-target quotrem decomposition + thêm target vào `bases_global` (capped); budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì đang hết slot CPU Kaggle (v32/v35/v36/v37/v38 đang chạy).
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v39-solver` đã push; đang chờ output.
