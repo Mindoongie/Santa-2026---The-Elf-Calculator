@@ -577,3 +577,8 @@
 - **Ý tưởng:** sau DP, bổ sung alternative tái tổ hợp từ các giá trị đã có trong DAG union (add/sub/mul/quotrem) để LS có đường thoát local optimum tốt hơn.
 - **Cách làm:** `src/v35_solve.py`, `kaggle_kernels/v35/`; thêm `_augment_alt_from_dag()` trước local search; tăng max restarts/no-improve (`40/12`); budget `26000/31000`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v35-solver` đã push sau khi có slot CPU; đang chờ output.
+
+### v36 - v34 + divisor-product candidates + DAG augmentation (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** bổ sung ứng viên nhân từ tích các cặp divisor của target (khi tích nằm trong universe/divisor-set) và thêm DAG recombination augmentation (rẻ) để LS có thêm lựa chọn; giữ budget an toàn.
+- **Cách làm:** `src/v36_solve.py`, `kaggle_kernels/v36/`; base v34 + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** kernel `lhngphngchi/santa-2026-v36-solver` đã push; đang chờ output.
