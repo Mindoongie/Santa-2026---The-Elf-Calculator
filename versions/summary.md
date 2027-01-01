@@ -598,3 +598,8 @@
 - **Ý tưởng:** bổ sung phân tích kiểu trừ từ anchor thập phân (`10^k`, `2*10^k`, `5*10^k`) cho `v = B-rem`, hữu ích khi target gần mốc thập phân.
 - **Cách làm:** `src/v38_solve.py`, `kaggle_kernels/v38/`; base v37 + `dec_pow_list` subtraction candidates trong DP; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v38-solver` đã push; đang chờ output.
+
+### v39 - v38 + target-as-base quotrem decomposition (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** dùng chính các target làm base quotrem (`t = q*b + r`, b cũng là target) để chia sẻ cấu trúc giữa các target lớn; thêm q/r vào universe.
+- **Cách làm:** `src/v39_solve.py`, `kaggle_kernels/v39/`; base v38 + target-to-target quotrem decomposition + thêm target vào `bases_global` (capped); budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì đang hết slot CPU Kaggle (v32/v35/v36/v37/v38 đang chạy).
