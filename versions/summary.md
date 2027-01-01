@@ -585,10 +585,16 @@
   - GitHub: push kèm code/kernel/summary.
 - **Nhận xét:** khắc phục timeout là đòn bẩy lớn nhất (pure 239,620 với 0 fallback, tốt hơn cả pure v23 245,422). Gain thực đến từ chạy hết 1000 puzzle trong budget + cap 60k + LS incremental.
 
-### v35 - v34 + DAG recombination alt augmentation (đã push, chờ kết quả Kaggle)
+### v35 - v34 + DAG recombination alt augmentation (đã nộp)
 - **Ý tưởng:** sau DP, bổ sung alternative tái tổ hợp từ các giá trị đã có trong DAG union (add/sub/mul/quotrem) để LS có đường thoát local optimum tốt hơn.
 - **Cách làm:** `src/v35_solve.py`, `kaggle_kernels/v35/`; thêm `_augment_alt_from_dag()` trước local search; tăng max restarts/no-improve (`40/12`); budget `26000/31000`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v35-solver` đã push sau khi có slot CPU; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`239,274`** (`TOTAL_OLD 1490376 TOTAL_NEW 239274 SAVED 1251102 FALLBACKS 0`, elapsed ~24257s / 6.74h) — 0 fallback.
+  - Merge với v32 best (`234,246`): **`233,393`** (giảm `853`, **0.36%**; `249/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v35_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **233,393** (`v35: v34+DAG augmentation+restarts, pure 239274 fallback0 6.74h, merged with v32-best(234246) => 233393 (-853, +249 puzzles)`).
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** DAG augmentation + restarts rộng hơn cho gain rõ hơn v34/v33 khi merge; pure vẫn sạch 0 fallback.
 
 ### v36 - v34 + divisor-product candidates + DAG augmentation (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** bổ sung ứng viên nhân từ tích các cặp divisor của target (khi tích nằm trong universe/divisor-set) và thêm DAG recombination augmentation (rẻ) để LS có thêm lựa chọn; giữ budget an toàn.
