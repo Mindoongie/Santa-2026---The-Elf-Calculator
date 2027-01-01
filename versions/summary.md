@@ -525,3 +525,17 @@
   - Submission Kaggle: ?? n?p (`v29: adjacent-sum factorization + phase1 75% + LS restarts 10 on Kaggle merged with v28 (pure 732869 bad0 fallback395, merged 238722, +44 vs v28)`).
   - GitHub: push sau khi submit.
 - **Nh?n x?t:** gain r?t nh?, timeout t?ng. T?ng restart/budget LS khi runtime ?? ch?m l? ph?n t?c.
+
+### v30 - LS sweeps 12 + alt48 + eval top10 (d? n?p)
+- **? t??ng:** t?ng ?? s?u/r?ng local search (nhi?u sweeps h?n, nhi?u alternatives h?n, ??nh gi? top10).
+- **C?ch l?m:**
+  - D?a tr?n v29 (`src/v30_solve.py`, `kaggle_kernels/v30/`).
+  - LS sweeps 12 + alt48 + eval top10 (??ng th?i gi? khung factorization/union DAG).
+  - Kernel: https://www.kaggle.com/code/lhngphngchi/santa-2026-v30-solver (v1, COMPLETE nh?ng timeout Kaggle ~9.5h, 478 fallback cu?i).
+- **K?t qu?:**
+  - Kaggle kernel pure fresh (file output): **`829,787`** (bad 0, **478/1000** fallback do timeout tail).
+  - Merge v?i v29 best (`238,722`): **`238,547`** (gi?m `175`, **0.07%**; `54/1000` puzzle c?i thi?n) ? **best m?i**.
+  - File: `submissions/submission_v30_merged.csv`
+  - Submission Kaggle: ?? n?p (`v30: LS sweeps 12 + alt48 + eval top10 on Kaggle merged with v29 (pure 829787 bad0 fallback478, merged 238547, +54 vs v29)`).
+  - GitHub: push sau khi submit.
+- **Nh?n x?t:** gain r?t nh?, timeout nghi?m tr?ng nh?t (478 fallback). X?c nh?n r?: c?c bi?n th? "n?ng h?n" ?ang gi?m t?ng ?i?m v? kh?ng k?p ch?y h?t 1000 puzzle.
