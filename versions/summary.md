@@ -596,10 +596,16 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** DAG augmentation + restarts rộng hơn cho gain rõ hơn v34/v33 khi merge; pure vẫn sạch 0 fallback.
 
-### v36 - v34 + divisor-product candidates + DAG augmentation (đã push, chờ kết quả Kaggle)
+### v36 - v34 + divisor-product candidates + DAG augmentation (đã nộp)
 - **Ý tưởng:** bổ sung ứng viên nhân từ tích các cặp divisor của target (khi tích nằm trong universe/divisor-set) và thêm DAG recombination augmentation (rẻ) để LS có thêm lựa chọn; giữ budget an toàn.
 - **Cách làm:** `src/v36_solve.py`, `kaggle_kernels/v36/`; base v34 + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v36-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`238,903`** (`TOTAL_OLD 1490376 TOTAL_NEW 238903 SAVED 1251473 FALLBACKS 0`, elapsed ~24260s / 6.74h) — 0 fallback.
+  - Merge với v35 best (`233,393`): **`232,598`** (giảm `795`, **0.34%**; `211/1000` puzzle cải thiện) → **best mới**.
+  - File: `submissions/submission_v36_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,598** (`v36: v34+divisor-product+DAG aug, pure 238903 fallback0 6.74h, merged with v35-best(233393) => 232598 (-795, +211 puzzles)`).
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** divisor-product candidates + DAG augmentation cho gain merge ổn, pure sạch 0 fallback.
 
 ### v37 - v34 + expanded quotrem bases + divisor-product + DAG augmentation (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** mở rộng tập base cho quotrem (thêm divisor/factor phát hiện từ target/shifted/quotient pairs, có chặn kích thước) để DP có thêm cách phân tích `q*B+r`; kết hợp divisor-product candidates + DAG augmentation.
