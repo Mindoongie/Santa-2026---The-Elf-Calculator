@@ -626,3 +626,8 @@
 - **Ý tưởng:** mở rộng ứng viên trực tiếp `v = a*b +/- c` (không chỉ puzzle nhỏ) cho target/giá trị phù hợp để bắt các biểu thức 2-3 lệnh mà DP quotrem bỏ lỡ.
 - **Cách làm:** `src/v40_solve.py`, `kaggle_kernels/v40/`; base v39 + direct candidates rộng hơn (có chặn theo target/kích thước); budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** kernel `lhngphngchi/santa-2026-v40-solver` đã push; đang chờ output.
+
+### v41 - v40 + smooth quotrem bases (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** thêm bases 3/5-smooth (`2^a*3^b*5^c`) cho quotrem để có thêm các radix/base phân tích phù hợp với nhiều target.
+- **Cách làm:** `src/v41_solve.py`, `kaggle_kernels/v41/`; base v40 + smooth-number bases (capped by limit); budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
