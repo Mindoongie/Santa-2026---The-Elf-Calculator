@@ -746,8 +746,11 @@
 - **Cách làm:** `src/v50_solve.py`, `kaggle_kernels/v50/`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v50-solver`), đang chạy.
 
-### v51 - (đã gộp vào v50)
-- **Trạng thái:** nội dung LS đã gộp vào v50; sẽ dùng số v51 cho biến thể tiếp theo nếu cần.
+### v51 - v50 + 53/59 prime-power bases + extra decimal anchors (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** thêm 53/59 prime-power bases và mở rộng decimal anchors (1,2,4,5,8 * 10^k) để tăng lựa chọn decomposition/quotrem.
+- **Runtime check (sequential sanity):** v36 mean 20.83s vs v51 mean 27.44s (~1.32x mẫu nhỏ, nhiễu) — thay đổi vẫn là bases/anchors tĩnh; kernel có budget guard nên an toàn.
+- **Cách làm:** `src/v51_solve.py`, `kaggle_kernels/v51/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v51-solver`), đang chạy.
 
 ### v52 - v50 + 37/41/43/47 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
 - **Ý tưởng:** bổ sung thêm prime-power bases 37/41/43/47 (rất nhỏ) để tăng lựa chọn quotrem.

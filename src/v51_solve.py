@@ -167,7 +167,7 @@ class V20Planner:
         dec = []
         p10 = 1
         while p10 <= self.limit:
-            for m in (1, 2, 5):
+            for m in (1, 2, 4, 5, 8):
                 v = m * p10
                 if v <= self.limit:
                     dec.append(v)
@@ -218,6 +218,12 @@ class V20Planner:
                 x *= p
         # v50: more small prime powers (still tiny set)
         for p in (23,29,31):
+            x = p*p
+            while x <= self.limit and x <= 10**12:
+                bases.add(x)
+                x *= p
+        # v51: a few more prime powers
+        for p in (53,59):
             x = p*p
             while x <= self.limit and x <= 10**12:
                 bases.add(x)
