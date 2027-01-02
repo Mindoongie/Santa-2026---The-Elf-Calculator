@@ -607,27 +607,57 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** divisor-product candidates + DAG augmentation cho gain merge ổn, pure sạch 0 fallback.
 
-### v37 - v34 + expanded quotrem bases + divisor-product + DAG augmentation (đã push, chờ kết quả Kaggle)
+### v37 - v34 + expanded quotrem bases + divisor-product + DAG augmentation (đã nộp)
 - **Ý tưởng:** mở rộng tập base cho quotrem (thêm divisor/factor phát hiện từ target/shifted/quotient pairs, có chặn kích thước) để DP có thêm cách phân tích `q*B+r`; kết hợp divisor-product candidates + DAG augmentation.
 - **Cách làm:** `src/v37_solve.py`, `kaggle_kernels/v37/`; base v34 + expanded `bases_global` (capped) + divisor-product mul candidates + `_augment_alt_from_dag()` (1.0s cap) + restarts 20/no-improve 8; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v37-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`1,345,559`** (`FALLBACKS 796`, elapsed ~31070s / 8.63h) — quá chậm, bị emergency skip phần lớn.
+  - Merge với v36 best (`232,598`): **`232,569`** (giảm `29`; `+15/1000`) → best mới.
+  - File: `submissions/submission_v37_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,569**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** mở rộng base/candidate làm nặng solver, fallback nhiều; chỉ salvage được ít puzzle.
 
-### v38 - v37 + decimal-anchor subtraction candidates (đã push, chờ kết quả Kaggle)
-- **Ý tưởng:** bổ sung phân tích kiểu trừ từ anchor thập phân (`10^k`, `2*10^k`, `5*10^k`) cho `v = B-rem`, hữu ích khi target gần mốc thập phân.
+### v38 - v37 + decimal-anchor subtraction candidates (đã nộp, không cải thiện merge)
+- **Ý tưởng:** bổ sung phân tích kiểu trừ từ anchor thập phân (`10^k`, `2*10^k`, `5*10^k`) cho `v = B-rem`.
 - **Cách làm:** `src/v38_solve.py`, `kaggle_kernels/v38/`; base v37 + `dec_pow_list` subtraction candidates trong DP; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v38-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`1,343,459`** (`FALLBACKS 795`, ~31022s / 8.62h).
+  - Merge với v37 best (`232,569`): **`232,569`** (không cải thiện, `+0/1000`).
+  - File: `submissions/submission_v38_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,569**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** không có gain; vẫn bị timeout/fallback nặng.
 
-### v39 - v38 + target-as-base quotrem decomposition (đã push, chờ kết quả Kaggle)
-- **Ý tưởng:** dùng chính các target làm base quotrem (`t = q*b + r`, b cũng là target) để chia sẻ cấu trúc giữa các target lớn; thêm q/r vào universe.
+### v39 - v38 + target-as-base quotrem decomposition (đã nộp)
+- **Ý tưởng:** dùng chính các target làm base quotrem (`t = q*b + r`, b cũng là target) để chia sẻ cấu trúc giữa các target lớn.
 - **Cách làm:** `src/v39_solve.py`, `kaggle_kernels/v39/`; base v38 + target-to-target quotrem decomposition + thêm target vào `bases_global` (capped); budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v39-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`1,352,239`** (`FALLBACKS 802`, ~31036s / 8.62h).
+  - Merge với v38 best (`232,569`): **`232,568`** (giảm `1`; `+1/1000`).
+  - File: `submissions/submission_v39_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,568**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** gain rất nhỏ; overhead vẫn quá lớn.
 
-### v40 - v39 + wider direct a*b+c candidates (đã push, chờ kết quả Kaggle)
-- **Ý tưởng:** mở rộng ứng viên trực tiếp `v = a*b +/- c` (không chỉ puzzle nhỏ) cho target/giá trị phù hợp để bắt các biểu thức 2-3 lệnh mà DP quotrem bỏ lỡ.
+### v40 - v39 + wider direct a*b+c candidates (đã nộp)
+- **Ý tưởng:** mở rộng ứng viên trực tiếp `v = a*b +/- c` cho target/giá trị phù hợp.
 - **Cách làm:** `src/v40_solve.py`, `kaggle_kernels/v40/`; base v39 + direct candidates rộng hơn (có chặn theo target/kích thước); budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v40-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`1,396,792`** (`FALLBACKS 844`, ~31063s / 8.63h).
+  - Merge với v39 best (`232,568`): **`232,558`** (giảm `10`; `+9/1000`).
+  - File: `submissions/submission_v40_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,558**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** direct-candidate rộng làm solver chậm hơn nữa; chỉ salvage được vài puzzle.
 
-### v41 - v40 + smooth quotrem bases (đã push, chờ kết quả Kaggle)
-- **Ý tưởng:** thêm bases 3/5-smooth (`2^a*3^b*5^c`) cho quotrem để có thêm các radix/base phân tích phù hợp với nhiều target.
+### v41 - v40 + smooth quotrem bases (đã nộp)
+- **Ý tưởng:** thêm bases 3/5-smooth (`2^a*3^b*5^c`) cho quotrem.
 - **Cách làm:** `src/v41_solve.py`, `kaggle_kernels/v41/`; base v40 + smooth-number bases (capped by limit); budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** kernel `lhngphngchi/santa-2026-v41-solver` đã push; đang chờ output.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`1,441,763`** (`FALLBACKS 888`, ~31059s / 8.63h).
+  - Merge với v40 best (`232,558`): **`232,554`** (giảm `4`; `+3/1000`) → **best mới**.
+  - File: `submissions/submission_v41_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,554**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** hướng thêm candidate/base trong v37-v41 làm tăng mạnh thời gian/puzzle và gây fallback hàng loạt; gain merge rất nhỏ. Cần quay lại hướng nhẹ/nhanh hoặc đổi kiến trúc solver để tiến sát top 1.
