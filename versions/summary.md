@@ -715,3 +715,9 @@
 - **Runtime check (sequential sanity):** v36 mean 21.09s vs v48 mean 22.65s (~1.07x) trên mẫu 3 puzzle => dự kiến ~7.2h Kaggle, an toàn.
 - **Cách làm:** `src/v48_solve.py`, `kaggle_kernels/v48/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v48-solver`), đang chạy.
+
+### v49 - v48 + 17/19 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** bổ sung thêm 17^k,19^k prime-power bases (rất ít) trên nền v48.
+- **Runtime check (sequential sanity):** v36 mean 20.91s vs v49 mean 23.10s (~1.10x) trên mẫu 3 puzzle => dự kiến ~7.4h Kaggle, an toàn.
+- **Cách làm:** `src/v49_solve.py`, `kaggle_kernels/v49/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
