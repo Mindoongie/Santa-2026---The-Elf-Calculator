@@ -686,11 +686,17 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** prime-power bases nhỏ giúp thêm lựa chọn quotrem; chạy nhanh và cho gain merge rõ rệt.
 
-### v44 - v42 + slightly more LS restarts (đã push, chờ kết quả Kaggle)
+### v44 - v42 + slightly more LS restarts (đã nộp)
 - **Ý tưởng:** tăng nhẹ restarts/no-improve (24/10) nhưng vẫn bị deadline-bound bởi budget/share.
 - **Runtime check:** LS đã có deadline-bound; tăng trần restart không làm vượt budget tổng (kernel cắt theo wall-clock). Dự kiến ~7-8h Kaggle, an toàn.
 - **Cách làm:** `src/v44_solve.py`, `kaggle_kernels/v44/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v44-solver`), đang chạy.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`238,746`** (`FALLBACKS 0`, ~24355s / 6.77h) — 0 fallback.
+  - Merge với v42 best (`231,889`): **`231,888`** (giảm `1`; `+1/1000`) → **best mới**.
+  - File: `submissions/submission_v44_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **231,888**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** gain rất nhỏ.
 
 ### v45 - v36 + target-as-base quotrem decomposition (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** quay lại base v36 và chỉ thêm target-as-base quotrem (`t=q*b+r`, b là target) + target vào `bases_global` (thay đổi nhỏ, ít base).
@@ -716,8 +722,8 @@
 - **Cách làm:** `src/v48_solve.py`, `kaggle_kernels/v48/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v48-solver`), đang chạy.
 
-### v49 - v48 + 17/19 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
+### v49 - v48 + 17/19 prime-power bases (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** bổ sung thêm 17^k,19^k prime-power bases (rất ít) trên nền v48.
 - **Runtime check (sequential sanity):** v36 mean 20.91s vs v49 mean 23.10s (~1.10x) trên mẫu 3 puzzle => dự kiến ~7.4h Kaggle, an toàn.
 - **Cách làm:** `src/v49_solve.py`, `kaggle_kernels/v49/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v49-solver`), đang chạy.
