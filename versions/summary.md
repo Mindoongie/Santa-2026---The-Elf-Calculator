@@ -661,3 +661,21 @@
   - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **232,554**.
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** hướng thêm candidate/base trong v37-v41 làm tăng mạnh thời gian/puzzle và gây fallback hàng loạt; gain merge rất nhỏ. Cần quay lại hướng nhẹ/nhanh hoặc đổi kiến trúc solver để tiến sát top 1.
+
+### v42 - v36 base + decimal-anchor subtraction (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** quay lại base nhanh v36 (0 fallback) và chỉ thêm decimal-anchor subtraction (`10^k/2*10^k/5*10^k`) — thay đổi rất nhẹ.
+- **Runtime check:** v36 local mẫu 21 puzzle mean 31.43s (proj local 8.73h) ~ Kaggle thực tế 6.74h (hệ số ~0.77). v42 local (đo có contention) mean 41.68s; thay đổi thực tế gần như không tăng cost so với v36 => dự kiến Kaggle ~6.8-7.5h, an toàn <9.5h.
+- **Cách làm:** `src/v42_solve.py`, `kaggle_kernels/v42/`; base v36 + `dec_pow_list` subtraction; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v42-solver`), đang chạy.
+
+### v43 - v42 + small prime-power bases (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** bổ sung bases lũy thừa prime nhỏ (3/5/7/9/11/13 powers) để quotrem có thêm radix; chi phí nhỏ.
+- **Runtime check:** thay đổi chỉ thêm vài chục bases tĩnh; dự kiến cùng vùng v36/v42 (~7h Kaggle), an toàn.
+- **Cách làm:** `src/v43_solve.py`, `kaggle_kernels/v43/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v43-solver`), đang chạy.
+
+### v44 - v42 + slightly more LS restarts (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** tăng nhẹ restarts/no-improve (24/10) nhưng vẫn bị deadline-bound bởi budget/share.
+- **Runtime check:** LS đã có deadline-bound; tăng trần restart không làm vượt budget tổng (kernel cắt theo wall-clock). Dự kiến ~7-8h Kaggle, an toàn.
+- **Cách làm:** `src/v44_solve.py`, `kaggle_kernels/v44/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v44-solver`), đang chạy.
