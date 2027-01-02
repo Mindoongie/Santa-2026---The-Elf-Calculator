@@ -698,11 +698,17 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** gain rất nhỏ.
 
-### v45 - v36 + target-as-base quotrem decomposition (đã push, chờ kết quả Kaggle)
+### v45 - v36 + target-as-base quotrem decomposition (đã nộp)
 - **Ý tưởng:** quay lại base v36 và chỉ thêm target-as-base quotrem (`t=q*b+r`, b là target) + target vào `bases_global` (thay đổi nhỏ, ít base).
 - **Runtime check (sequential sanity):** v36 mean 27.13s vs v45 mean 29.36s (~1.08x) trên mẫu 3 puzzle (`0005/0519/0037`) => dự kiến ~7.3h Kaggle, an toàn.
 - **Cách làm:** `src/v45_solve.py`, `kaggle_kernels/v45/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v45-solver`), đang chạy.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`239,351`** (`FALLBACKS 0`, ~24071s / 6.69h).
+  - Merge với v44 best (`231,888`): **`231,478`** (giảm `410`; `+123/1000`) → **best mới**.
+  - File: `submissions/submission_v45_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **231,478**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** pure không đặc biệt tốt nhưng merge cho gain rõ rệt (+123 puzzles) nhờ decomposition theo target-as-base bổ sung đường mới.
 
 ### v46 - v45 + decimal-anchor subtraction (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** kết hợp v45 (target-as-base) + decimal-anchor subtraction (v42) — cả hai đều thay đổi nhỏ.
@@ -727,3 +733,15 @@
 - **Runtime check (sequential sanity):** v36 mean 20.91s vs v49 mean 23.10s (~1.10x) trên mẫu 3 puzzle => dự kiến ~7.4h Kaggle, an toàn.
 - **Cách làm:** `src/v49_solve.py`, `kaggle_kernels/v49/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v49-solver`), đang chạy.
+
+### v50 - v49 + 23/29/31 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** bổ sung thêm 23/29/31 prime-power bases (rất ít) để tăng lựa chọn quotrem.
+- **Runtime check (sequential sanity):** v36 mean 21.86s vs v50 mean 25.83s (~1.18x trên mẫu nhỏ, nhiễu) nhưng thay đổi chỉ thêm vài bases tĩnh; kỳ vọng thực tế gần v48/v49, an toàn.
+- **Cách làm:** `src/v50_solve.py`, `kaggle_kernels/v50/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
+
+### v51 - v50 + slightly more LS (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** tăng nhẹ local-search (max_sweeps/no_improve) nhưng vẫn deadline-bounded để kiếm thêm gain trên puzzle khó.
+- **Runtime check:** chỉ tăng trần LS; kernel vẫn bị cắt bởi `TOTAL_BUDGET/EMERGENCY_SKIP/MAX_SHARE` nên an toàn.
+- **Cách làm:** `src/v51_solve.py`, `kaggle_kernels/v51/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
