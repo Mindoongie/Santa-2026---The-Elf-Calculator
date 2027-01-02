@@ -1548,7 +1548,7 @@ class V20Planner:
                         ch_list.append(altch); existing.add(altch); added += 1
         return added
 
-    def _local_search(self, max_sweeps=12, deadline=None):
+    def _local_search(self, max_sweeps=16, deadline=None):
         cm = self.choice
         orig_choice = dict(cm)
         best_size = self._descent(cm, deadline, max_sweeps, rng=None)
@@ -1570,7 +1570,7 @@ class V20Planner:
                 no_improve = 0
             else:
                 no_improve += 1
-                if no_improve >= 8:
+                if no_improve >= 10:
                     break
         cm.clear()
         cm.update(best_snapshot)

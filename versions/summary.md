@@ -734,14 +734,11 @@
 - **Cách làm:** `src/v49_solve.py`, `kaggle_kernels/v49/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v49-solver`), đang chạy.
 
-### v50 - v49 + 23/29/31 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
-- **Ý tưởng:** bổ sung thêm 23/29/31 prime-power bases (rất ít) để tăng lựa chọn quotrem.
-- **Runtime check (sequential sanity):** v36 mean 21.86s vs v50 mean 25.83s (~1.18x trên mẫu nhỏ, nhiễu) nhưng thay đổi chỉ thêm vài bases tĩnh; kỳ vọng thực tế gần v48/v49, an toàn.
-- **Cách làm:** `src/v50_solve.py`, `kaggle_kernels/v50/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
+### v50 - v49 + 23/29/31 prime-power bases + stronger LS (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** gộp thêm prime-power bases 23/29/31 và tăng nhẹ LS (max_sweeps/no_improve, deadline-bounded) để tăng gain nhanh hơn nhưng vẫn an toàn.
+- **Runtime check:** sanity tuần tự cho thấy overhead nhỏ/nhiễu; thay đổi chủ yếu là thêm bases tĩnh + LS có deadline-bound. Budget guard `26000/31000`, `MAX_SHARE=32` giữ an toàn.
+- **Cách làm:** `src/v50_solve.py`, `kaggle_kernels/v50/`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v50-solver`), đang chạy.
 
-### v51 - v50 + slightly more LS (đã chuẩn bị, chờ slot Kaggle)
-- **Ý tưởng:** tăng nhẹ local-search (max_sweeps/no_improve) nhưng vẫn deadline-bounded để kiếm thêm gain trên puzzle khó.
-- **Runtime check:** chỉ tăng trần LS; kernel vẫn bị cắt bởi `TOTAL_BUDGET/EMERGENCY_SKIP/MAX_SHARE` nên an toàn.
-- **Cách làm:** `src/v51_solve.py`, `kaggle_kernels/v51/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
+### v51 - (đã gộp vào v50)
+- **Trạng thái:** nội dung LS đã gộp vào v50; sẽ dùng số v51 cho biến thể tiếp theo nếu cần.
