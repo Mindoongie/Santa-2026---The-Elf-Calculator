@@ -668,11 +668,17 @@
 - **Cách làm:** `src/v42_solve.py`, `kaggle_kernels/v42/`; base v36 + `dec_pow_list` subtraction; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v42-solver`), đang chạy.
 
-### v43 - v42 + small prime-power bases (đã push, chờ kết quả Kaggle)
+### v43 - v42 + small prime-power bases (đã nộp)
 - **Ý tưởng:** bổ sung bases lũy thừa prime nhỏ (3/5/7/9/11/13 powers) để quotrem có thêm radix; chi phí nhỏ.
-- **Runtime check:** thay đổi chỉ thêm vài chục bases tĩnh; dự kiến cùng vùng v36/v42 (~7h Kaggle), an toàn.
+- **Runtime check:** sanity sequential cho thấy overhead có thể cao hơn dự đoán contention, nhưng kernel có budget guard. Thực tế Kaggle an toàn.
 - **Cách làm:** `src/v43_solve.py`, `kaggle_kernels/v43/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v43-solver`), đang chạy.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`238,607`** (`FALLBACKS 0`, ~23653s / 6.57h) — an toàn, 0 fallback.
+  - Merge với v41 best (`232,554`): **`231,913`** (giảm `641`, **0.28%**; `+170/1000`) → **best mới**.
+  - File: `submissions/submission_v43_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **231,913**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** prime-power bases nhỏ giúp thêm lựa chọn quotrem; chạy nhanh và cho gain merge rõ rệt.
 
 ### v44 - v42 + slightly more LS restarts (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** tăng nhẹ restarts/no-improve (24/10) nhưng vẫn bị deadline-bound bởi budget/share.
@@ -686,11 +692,11 @@
 - **Cách làm:** `src/v45_solve.py`, `kaggle_kernels/v45/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v45-solver`), đang chạy.
 
-### v46 - v45 + decimal-anchor subtraction (đã chuẩn bị, chờ slot Kaggle)
+### v46 - v45 + decimal-anchor subtraction (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** kết hợp v45 (target-as-base) + decimal-anchor subtraction (v42) — cả hai đều thay đổi nhỏ.
 - **Runtime check (sequential sanity):** v36 mean 21.65s vs v46 mean 22.53s (~1.04x) trên mẫu 3 puzzle => dự kiến ~7.0h Kaggle, an toàn.
 - **Cách làm:** `src/v46_solve.py`, `kaggle_kernels/v46/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì Kaggle đang full 5 slot (v42-v45 đang chạy).
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v46-solver`), đang chạy.
 
 ### v47 - v46 + small prime-power bases (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** bổ sung một ít prime-power bases (3^k,5^k,7^k, rất nhỏ) trên nền v46 để tăng lựa chọn quotrem.
