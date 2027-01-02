@@ -679,3 +679,15 @@
 - **Runtime check:** LS đã có deadline-bound; tăng trần restart không làm vượt budget tổng (kernel cắt theo wall-clock). Dự kiến ~7-8h Kaggle, an toàn.
 - **Cách làm:** `src/v44_solve.py`, `kaggle_kernels/v44/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v44-solver`), đang chạy.
+
+### v45 - v36 + target-as-base quotrem decomposition (đã push, chờ kết quả Kaggle)
+- **Ý tưởng:** quay lại base v36 và chỉ thêm target-as-base quotrem (`t=q*b+r`, b là target) + target vào `bases_global` (thay đổi nhỏ, ít base).
+- **Runtime check (sequential sanity):** v36 mean 27.13s vs v45 mean 29.36s (~1.08x) trên mẫu 3 puzzle (`0005/0519/0037`) => dự kiến ~7.3h Kaggle, an toàn.
+- **Cách làm:** `src/v45_solve.py`, `kaggle_kernels/v45/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v45-solver`), đang chạy.
+
+### v46 - v45 + decimal-anchor subtraction (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** kết hợp v45 (target-as-base) + decimal-anchor subtraction (v42) — cả hai đều thay đổi nhỏ.
+- **Runtime check (sequential sanity):** v36 mean 21.65s vs v46 mean 22.53s (~1.04x) trên mẫu 3 puzzle => dự kiến ~7.0h Kaggle, an toàn.
+- **Cách làm:** `src/v46_solve.py`, `kaggle_kernels/v46/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì Kaggle đang full 5 slot (v42-v45 đang chạy).
