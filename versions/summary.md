@@ -710,11 +710,17 @@
   - GitHub: push kèm cập nhật summary.
 - **Nhận xét:** pure không đặc biệt tốt nhưng merge cho gain rõ rệt (+123 puzzles) nhờ decomposition theo target-as-base bổ sung đường mới.
 
-### v46 - v45 + decimal-anchor subtraction (đã push, chờ kết quả Kaggle)
+### v46 - v45 + decimal-anchor subtraction (đã nộp)
 - **Ý tưởng:** kết hợp v45 (target-as-base) + decimal-anchor subtraction (v42) — cả hai đều thay đổi nhỏ.
 - **Runtime check (sequential sanity):** v36 mean 21.65s vs v46 mean 22.53s (~1.04x) trên mẫu 3 puzzle => dự kiến ~7.0h Kaggle, an toàn.
 - **Cách làm:** `src/v46_solve.py`, `kaggle_kernels/v46/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v46-solver`), đang chạy.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`239,086`** (`FALLBACKS 0`, ~22969s / 6.38h).
+  - Merge với v47 best (`231,084`): **`231,047`** (giảm `37`; `+15/1000`) → **best mới**.
+  - File: `submissions/submission_v46_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **231,047**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** kết hợp target-as-base + decimal anchors cho gain merge thêm.
 
 ### v47 - v46 + small prime-power bases (đã nộp)
 - **Ý tưởng:** bổ sung một ít prime-power bases (3^k,5^k,7^k, rất nhỏ) trên nền v46 để tăng lựa chọn quotrem.
@@ -752,8 +758,8 @@
 - **Cách làm:** `src/v51_solve.py`, `kaggle_kernels/v51/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v51-solver`), đang chạy.
 
-### v52 - v50 + 37/41/43/47 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
+### v52 - v50 + 37/41/43/47 prime-power bases (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** bổ sung thêm prime-power bases 37/41/43/47 (rất nhỏ) để tăng lựa chọn quotrem.
 - **Runtime check (sequential sanity):** v36 mean 23.47s vs v52 mean 26.97s (~1.15x mẫu nhỏ, nhiễu) — thay đổi chỉ thêm vài bases tĩnh; kỳ vọng an toàn với budget guard.
 - **Cách làm:** `src/v52_solve.py`, `kaggle_kernels/v52/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
+- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v52-solver`), đang chạy.
