@@ -748,3 +748,9 @@
 
 ### v51 - (đã gộp vào v50)
 - **Trạng thái:** nội dung LS đã gộp vào v50; sẽ dùng số v51 cho biến thể tiếp theo nếu cần.
+
+### v52 - v50 + 37/41/43/47 prime-power bases (đã chuẩn bị, chờ slot Kaggle)
+- **Ý tưởng:** bổ sung thêm prime-power bases 37/41/43/47 (rất nhỏ) để tăng lựa chọn quotrem.
+- **Runtime check (sequential sanity):** v36 mean 23.47s vs v52 mean 26.97s (~1.15x mẫu nhỏ, nhiễu) — thay đổi chỉ thêm vài bases tĩnh; kỳ vọng an toàn với budget guard.
+- **Cách làm:** `src/v52_solve.py`, `kaggle_kernels/v52/`; budget `26000/31000`, `MAX_SHARE=32`.
+- **Trạng thái:** code/kernel đã chuẩn bị; **chưa push** vì chưa có slot CPU Kaggle.
