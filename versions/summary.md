@@ -716,11 +716,17 @@
 - **Cách làm:** `src/v46_solve.py`, `kaggle_kernels/v46/`; budget `26000/31000`, `MAX_SHARE=32`.
 - **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v46-solver`), đang chạy.
 
-### v47 - v46 + small prime-power bases (đã push, chờ kết quả Kaggle)
+### v47 - v46 + small prime-power bases (đã nộp)
 - **Ý tưởng:** bổ sung một ít prime-power bases (3^k,5^k,7^k, rất nhỏ) trên nền v46 để tăng lựa chọn quotrem.
 - **Runtime check (sequential sanity):** v36 mean 27.04s vs v47 mean 28.23s (~1.04x) trên mẫu 3 puzzle => dự kiến ~7.0h Kaggle, an toàn.
 - **Cách làm:** `src/v47_solve.py`, `kaggle_kernels/v47/`; budget `26000/31000`, `MAX_SHARE=32`.
-- **Trạng thái:** đã push Kaggle (`lhngphngchi/santa-2026-v47-solver`), đang chạy.
+- **Kết quả:**
+  - Kaggle kernel pure fresh: **`239,225`** (`FALLBACKS 0`, ~24124s / 6.70h).
+  - Merge với v45 best (`231,478`): **`231,084`** (giảm `394`; `+101/1000`) → **best mới**.
+  - File: `submissions/submission_v47_merged.csv`
+  - Submission Kaggle: `SubmissionStatus.COMPLETE`, public score **231,084**.
+  - GitHub: push kèm cập nhật summary.
+- **Nhận xét:** kết hợp target-as-base + decimal anchors + prime-power bases cho gain merge tốt.
 
 ### v48 - v47 + 11/13 prime-power bases (đã push, chờ kết quả Kaggle)
 - **Ý tưởng:** bổ sung thêm 11^k,13^k prime-power bases (rất ít) trên nền v47.
